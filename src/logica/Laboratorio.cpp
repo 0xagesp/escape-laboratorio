@@ -54,5 +54,16 @@ void lab::mostrarHab(){
         cout << "Habitacion: " << hab[i].nombre << endl;
         cout << "ID: " << hab[i].id << endl;
         cout << "Posicion: (" << hab[i].x << ", " << hab[i].y << ") " << endl;
+        cout << endl;
+    }
+}
+
+void lab::mostrarpasillos(){
+    cout << "--- Pasillos ---" << endl;
+    for(int i=0; i<pasillos.size(); i++){
+        cout << "ID: " << pasillos[i].id << endl;
+        cout << "Posicion: (" << pasillos[i].x << ", " << pasillos[i].y << ") " << endl;
+        cout << "Tamanio: " << pasillos[i].alto << "x" << pasillos[i].ancho << endl;
+        cout << endl;
     }
 }
