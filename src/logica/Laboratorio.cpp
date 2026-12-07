@@ -16,3 +16,11 @@ void lab::cargarmapa(){
     hab.push_back({8, "Cuarto de Maquinas", 850, 700, 200, 150});
     hab.push_back({9, "Hangar", 1100, 700, 200, 150});
 }
+
+void lab::mostrarHab(){
+    for(int i=0; i<hab.size(); i++){
+        cout << "Habitacion: " << hab[i].nombre << endl;
+        cout << "ID: " << hab[i].id << endl;
+        cout << "Posicion: (" << hab[i].x << ", " << hab[i].y << ") " << endl;
+    }
+}
