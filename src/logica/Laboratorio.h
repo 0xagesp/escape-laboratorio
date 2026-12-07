@@ -38,6 +38,7 @@ class lab{
 
     void cargarmapa();
     void mostrarHab();
+    void mostrarpasillos();
 };
 
 #endif
