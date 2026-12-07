@@ -1,0 +1,18 @@
+#include "Laboratorio.h"
+
+lab::lab(){
+
+}
+
+void lab::cargarmapa(){
+    hab.push_back({0, "Criogenia", 100, 100, 200, 150});
+    hab.push_back({1, "Laboratorio 1", 350, 100, 200, 150});
+    hab.push_back({2, "Laboratorio 2", 600, 100, 200, 150});
+    hab.push_back({3, "Almacen", 350, 300, 200, 150});
+    hab.push_back({4, "Servidores", 600, 300, 200, 150});
+    hab.push_back({5, "Ventilacion", 350, 500, 200, 150});
+    hab.push_back({6, "Laboratorio 3", 600, 500, 200, 150});
+    hab.push_back({7, "Control de Seguridad", 850, 500, 200, 150});
+    hab.push_back({8, "Cuarto de Maquinas", 850, 700, 200, 150});
+    hab.push_back({9, "Hangar", 1100, 700, 200, 150});
+}
