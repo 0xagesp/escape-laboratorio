@@ -20,10 +20,19 @@ struct PuertaH{
     bool abierta;
 };
 
+struct pasillo{
+    int id;
+    int x;
+    int y;
+    int ancho;
+    int alto;
+};
+
 class lab{
     private:
     vector<Habitacion> hab;
     vector<PuertaH> puertas;
+    vector<pasillo> pasillos; 
     public:
     lab();
 
