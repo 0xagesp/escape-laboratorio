@@ -28,7 +28,25 @@ void lab::cargarmapa(){
     puertas.push_back({9, 7, 8, true});
     puertas.push_back({10, 8, 9, true});
     puertas.push_back({11, 4, 7, true});
-    
+
+    //horizontales
+    pasillos.push_back({0, 300, 160, 50, 30});
+    pasillos.push_back({1, 550, 160, 50, 30});
+    pasillos.push_back({2, 550, 360, 50, 30});
+    pasillos.push_back({3, 550, 560, 50, 30});
+    pasillos.push_back({4, 800, 560, 50, 30});
+    pasillos.push_back({5, 1050, 760, 50, 30});
+
+    //verticales
+    pasillos.push_back({6, 435, 250, 30, 50});
+    pasillos.push_back({7, 685, 250, 30, 50});
+    pasillos.push_back({8, 435, 450, 30, 50});
+    pasillos.push_back({9, 685, 450, 30, 50});
+    pasillos.push_back({10, 935, 650, 30, 50});
+
+    //Servidores a control de seguridad
+    pasillos.push_back({11, 800, 360, 100, 30});
+    pasillos.push_back({12, 885, 390, 30, 110});
 }
 
 void lab::mostrarHab(){
