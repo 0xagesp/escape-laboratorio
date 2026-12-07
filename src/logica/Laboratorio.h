@@ -13,4 +13,14 @@ struct Habitacion{
     float alto;
 };
 
+class lab{
+    private:
+    vector<Habitacion> hab;
+    public:
+    lab();
+
+    void cargarmapa();
+    void mostrarHab();
+};
+
 #endif
