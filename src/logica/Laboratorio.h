@@ -23,6 +23,7 @@ struct PuertaH{
 class lab{
     private:
     vector<Habitacion> hab;
+    vector<PuertaH> puertas;
     public:
     lab();
 

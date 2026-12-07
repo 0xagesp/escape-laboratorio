@@ -15,6 +15,20 @@ void lab::cargarmapa(){
     hab.push_back({7, "Control de Seguridad", 850, 500, 200, 150});
     hab.push_back({8, "Cuarto de Maquinas", 850, 700, 200, 150});
     hab.push_back({9, "Hangar", 1100, 700, 200, 150});
+
+    puertas.push_back({0, 0, 1, true});
+    puertas.push_back({1, 1, 2, true});
+    puertas.push_back({2, 1, 3, true});
+    puertas.push_back({3, 2, 4, true});
+    puertas.push_back({4, 3, 4, true});
+    puertas.push_back({5, 3, 5, true});
+    puertas.push_back({6, 4, 6, true});
+    puertas.push_back({7, 5, 6, true});
+    puertas.push_back({8, 6, 7, true});
+    puertas.push_back({9, 7, 8, true});
+    puertas.push_back({10, 8, 9, true});
+    puertas.push_back({11, 4, 7, true});
+    
 }
 
 void lab::mostrarHab(){
