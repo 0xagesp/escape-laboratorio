@@ -13,6 +13,13 @@ struct Habitacion{
     float alto;
 };
 
+struct PuertaH{
+    int id;
+    int HabA;
+    int HabB;
+    bool abierta;
+};
+
 class lab{
     private:
     vector<Habitacion> hab;
