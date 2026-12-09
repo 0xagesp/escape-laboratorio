@@ -297,3 +297,137 @@ class GestorArchivos{
     }
 
 };
+
+//clase orquestadora central de la logica del juego, 
+class Juego {
+    private:
+    RankingAVL rankingPartidas; //arbol AVL que mantiene ordenados los records en ram durante la sesion
+    EstadoJuego estadoActual = EstadoJuego::MENU; //maquinas de estado, inicia en menu 
+    float tiempoPartida = 0.0f; //segundos acumulados en la partida en curso
+    int numeroPartida = 0; //contador de partidas, se usa como idpartida para desempatar
+    std::string ultimoMensaje; //texto de aviso para la interfaz grafica, reemplaza cout
+    std::string rutaArchivoRecords; //rutas configurables para el .dat y .txt
+    std::string rutaArchivoAyuda;
+    std::vector<std::string> textoAyuda; //guarda en ram las lineas leiadas de ayuda.txt
+    //una sola vez al arrancar para no leer el disco cada 60 segundos
+    bool ayudaAbierta = false;//inidca si el ayuda esta abierto y pausa el juego
+
+    void inicializarBase(){
+        //1- carga las lineas del archivo de texto assets/ayuda.txt
+        textoAyuda = GestorArchivos::cargarAyuda(rutaArchivoAyuda);
+
+        //2- limpia el AVL, recupera los records gurdados en binario y los mete el ranikngAVL
+        rankingPartidas.limpiar();
+        numeroPartida = 0;
+        std::vector<Record> cargados =
+        GestorArchivos::cargarRecordsBinario(rutaArchivoRecords);
+        for(size_t i = 0; i<cargados.size(); i++){
+            rankingPartidas.insertar(cargados[i]);
+            //guardamos el idPartida mas alto para que las nuevas partidas no repitan ID
+            if(cargados[i].idPartida > numeroPartida){
+                numeroPartida = cargados[i].idPartida;
+            }
+        }
+        //el if es para que si se juega una vez 3 partidas al dia siguiente numeroPartida iniciaria en 1
+        // sin esa linea, por lo que si se gana en los mismos segundos de ayer operator== los considera duplicados
+        //y no guardaria el nuevo record, al guardar el id mas alto, la siguiente partida arranca en 4
+
+        estadoActual = EstadoJuego::MENU;
+        ayudaAbierta = false;
+        ultimoMensaje = "Presiona ENTER para iniciar o [H] para ver la ayuda.";
+    }
+
+    public:
+    //sobrecarga de consgructores, usa rutas por defecto o personalizadas
+    Juego(){
+        rutaArchivoRecords = "datos/records.dat";
+        rutaArchivoAyuda = "assets/ayuda.txt";
+        inicializarBase();
+    }
+
+    //paarametrizado, permite usar rutas distintas
+    Juego(const std::string& rutaRecords, const std::string& rutaAyuda){
+        rutaArchivoRecords = rutaRecords;
+        rutaArchivoAyuda = rutaAyuda;
+        inicializarBase();
+     }
+
+    void nuevaPartida(){
+        numeroPartida++; //suma para que no haya duplicados
+        tiempoPartida = 0.0f;//resetea el tiempo 
+        estadoActual = EstadoJuego::JUGANDO;//cambia el estado
+        ayudaAbierta = false;//cierra la ayuda
+        ultimoMensaje = "Partida iniciada. Escapa antes de que agote el tiempoo.";
+        //faltaria que al integrar ramas, aqui se reinicia mapa, jugador, sistemas y robot
+    }
+
+    void irAlMenu(){ //devuelve el juego a EstadoJuego::Menu y cierra la ayuda
+        estadoActual = EstadoJuego::MENU;
+        ayudaAbierta = false;
+        ultimoMensaje = "Menu Principal. Presiona ENTER para iniciar o [H] para ayuda.";
+
+    }
+
+    //se llama cada fotograma, si la ayuda esta abierta pausa el juego
+    void actualizar(float dt, float dirX, float dirY){
+        (void)dirX; //temporales hasta conectar moviminetos del jugador
+        (void)dirY;
+
+        if(estadoActual != EstadoJuego::JUGANDO || ayudaAbierta || dt <= 0.0f){
+            return; // //si estas en menu, en fin de partida o se abrio la ayuda, se logra una pausa sin congelar la pantalla
+        }
+
+        tiempoPartida += dt;//los segundos exactos del fotograma anterior,
+        //al suma cada parte sube exactamente a 1 por lo que no importa si corre a 60 o 30 fps
+        //como solo suma cuando estadoActual == jugando y ayudaabierta false, es un cronometo en tiempo real
+        //que se pausa automaticamente
+
+        //condicion de derrota por tiempo agotado
+        if(tiempoPartida >= TIEMPO_LIMITE){
+            estadoActual = EstadoJuego::DERROTA;
+            ultimoMensaje = "DERROTA: Se agoto el tiempo limite.";
+        }
+    }
+
+    //insertar el tiempo ganador en el rankingAVL y lo guarda en records.dat
+    void registrarVictoria(int vidaFinal){
+        if(estadoActual != EstadoJuego::JUGANDO){ //valiacion para evitar rgistrar dos veces la misma victoria en cuadros seguidos
+            return;
+        }
+        estadoActual = EstadoJuego::VICTORIA;//cambia el estado
+
+        int segundosEscape = static_cast<int>(tiempoPartida);
+        if(segundosEscape < 1){
+            segundosEscape = 1;
+        }//convierte el tiempo a segundos enteros, minimo q para cumplir > 0 del archivo binario
+
+        rankingPartidas.insertar(Record(segundosEscape, numeroPartida, vidaFinal));
+        GestorArchivos::guardarRecordsBinario(rutaArchivoRecords, rankingPartidas.enOrden());
+        ultimoMensaje = "VICTORIA: Escapaste en " + std::to_string(segundosEscape) + " s.";
+        //inserta el  nuevo record en el arbol y guarda inmediatamente la lista ordenada en records.dat
+        //para que el record persista aunque se cierre la ventana de golpe
+    }
+
+    //control de la ayuda[H]
+    void alternarAyuda() { ayudaAbierta = !ayudaAbierta;} //invierte ayudaAbierta al presionar H
+    void cerrarAyuda() { ayudaAbierta = false;} 
+    bool ayudaVisible() const { return ayudaAbierta;}
+    const std::vector<std::string>& lineasAyuda() const { return textoAyuda;}
+
+    //consultas const para la capa grafica
+    EstadoJuego estado() const { return estadoActual;}
+    const RankingAVL& ranking() const { return rankingPartidas;}
+    const std::string& mensaje() const { return ultimoMensaje;}
+    //devulven const & y llevan const al final para seguridad, la capa grafica puede leer datos, pero no modificarlos
+    //es mas eficieente al regresar una referencia evita copiar el vector o el string 60 veces por segundo
+    float tiempoTranscurrido() const { return tiempoPartida;}
+    float tiempoRestante() const {
+        float restante = TIEMPO_LIMITE-tiempoPartida;
+        if(restante < 0.0f){
+            return 0.0f;
+        }
+        return restante;
+    }//calcula tiempo restante para nunca mostrar segundos negativos
+    
+    
+};
