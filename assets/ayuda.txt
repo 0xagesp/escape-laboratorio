@@ -1,0 +1,3 @@
+Escape Laboratorio
+"Te encuentras encerrado en un laboratorio y tienes que completar algunas pruebas
+para poder escapar de aqui, cuentas con 180s y 3 vidas para lograrlo
