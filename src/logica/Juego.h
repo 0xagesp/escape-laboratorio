@@ -309,7 +309,7 @@ class Juego {
     std::string rutaArchivoRecords; //rutas configurables para el .dat y .txt
     std::string rutaArchivoAyuda;
     std::vector<std::string> textoAyuda; //guarda en ram las lineas leiadas de ayuda.txt
-    //una sola vez al arrancar para no leer el disco cada 60 segundos
+    //una sola vez al arrancar para no leer el disco 60 veces por segundo
     bool ayudaAbierta = false;//inidca si el ayuda esta abierto y pausa el juego
 
     void inicializarBase(){
@@ -357,7 +357,7 @@ class Juego {
         tiempoPartida = 0.0f;//resetea el tiempo 
         estadoActual = EstadoJuego::JUGANDO;//cambia el estado
         ayudaAbierta = false;//cierra la ayuda
-        ultimoMensaje = "Partida iniciada. Escapa antes de que agote el tiempoo.";
+        ultimoMensaje = "Partida iniciada. Escapa antes de que agote el tiempo.";
         //faltaria que al integrar ramas, aqui se reinicia mapa, jugador, sistemas y robot
     }
 
@@ -399,7 +399,7 @@ class Juego {
         int segundosEscape = static_cast<int>(tiempoPartida);
         if(segundosEscape < 1){
             segundosEscape = 1;
-        }//convierte el tiempo a segundos enteros, minimo q para cumplir > 0 del archivo binario
+        }//convierte el tiempo a segundos enteros, minimo 1 para cumplir > 0 del archivo binario
 
         rankingPartidas.insertar(Record(segundosEscape, numeroPartida, vidaFinal));
         GestorArchivos::guardarRecordsBinario(rutaArchivoRecords, rankingPartidas.enOrden());
