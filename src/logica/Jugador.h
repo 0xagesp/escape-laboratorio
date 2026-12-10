@@ -11,7 +11,7 @@ class Jugador : public Entidad{
     Jugador(float px, float py, int zona);
     void act(float deltaTime) override;
     void intentarMover(float dx, float dy, float deltaTime);
-    void recbirDanio();
+    void recibirDanio();
     void curar();
     int obtenerVidas() const;
     bool estaInvulnerabe() const;
