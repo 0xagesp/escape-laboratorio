@@ -57,3 +57,42 @@ std::vector<int> Grafo::BFS(int inicio){
     }
     return recorrido;
 }
+
+std::vector<int> Grafo::BFSruta(int inicio, int destino){
+    std::vector<int>ruta;
+    std::vector<bool>visitado(NUM_ZONAS, false);
+    std::vector<int>padre(NUM_ZONAS, -1);
+    std::queue<int>cola;
+    
+    if(inicio<0 || inicio>=NUM_ZONAS || destino<0 || destino>=NUM_ZONAS){
+        return ruta;
+    }
+
+    visitado[inicio]=true;
+    cola.push(inicio);
+    while(!cola.empty()){
+        int actual=cola.front();
+        cola.pop();
+        if(actual==destino){
+            break;
+        }
+        for(int i=0; i<adyacencia.size(); i++){
+            int vecino=adyacencia[actual][i].first;
+            if(!visitado[vecino]){
+                visitado[vecino]=true;
+                padre[vecino]=actual;
+                cola.push(vecino);
+            }
+        }
+    }
+    if(!visitado[destino]){
+        return ruta;
+    }
+    int actual=destino;
+    while(actual!=-1){
+        ruta.push_back(actual);
+        actual=padre[actual];
+    }
+    std::reverse(ruta.begin(), ruta.end());
+    return ruta;
+}
