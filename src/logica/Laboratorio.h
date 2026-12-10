@@ -2,7 +2,7 @@
 #define laboratorio_h
 #include <iostream>
 #include <vector>
-#include <Tipos.h>
+#include "Tipos.h"
 
 struct Habitacion{
     int id;
