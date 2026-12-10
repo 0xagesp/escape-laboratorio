@@ -13,6 +13,7 @@ class Grafo{
     public:
     Grafo();
 
+    void limpiar();
     void Arista(int origen, int destino, float peso);
     void mostrarGrafo();
 };

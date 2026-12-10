@@ -3,6 +3,7 @@
 #include <iostream>
 #include <vector>
 #include "Tipos.h"
+#include "Grafo.h"
 
 struct Habitacion{
     int id;
@@ -29,6 +30,7 @@ class lab{
     std::vector<Habitacion> hab;
     std::vector<PuertaH> puertas;
     std::vector<pasillo> pasillos; 
+    Grafo grafo;
     public:
     lab();
 
@@ -36,6 +38,9 @@ class lab{
     void mostrarHab();
     void mostrarpuertas();
     void mostrarpasillos();
+
+    void construirGrafo();
+    void mostrarGrafo();
 };
 
 #endif

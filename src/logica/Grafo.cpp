@@ -5,6 +5,11 @@ Grafo::Grafo(){
     adyacencia.resize(NUM_ZONAS);
 }
 
+void Grafo::limpiar(){
+    adyacencia.clear();
+    adyacencia.resize(NUM_ZONAS);
+}
+
 void Grafo::Arista(int origen, int destino, float peso){
     if(origen<0 || origen>=NUM_ZONAS || destino<0 || destino>=NUM_ZONAS){
         std::cout << "Error: Vertices invalidos" << std::endl;

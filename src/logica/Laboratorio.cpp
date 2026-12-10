@@ -1,4 +1,5 @@
 #include "Laboratorio.h"
+#include <cmath>
 using namespace std;
 
 lab::lab(){
@@ -76,5 +77,25 @@ void lab::mostrarpasillos(){
         cout << "Posicion: (" << pasillos[i].rectangulo.x << ", " << pasillos[i].rectangulo.y << ") " << endl;
         cout << "Tamanio: " << pasillos[i].rectangulo.alto << "x" << pasillos[i].rectangulo.ancho << endl;
         cout << endl;
+    }
+}
+
+void lab::construirGrafo(){
+    grafo.limpiar();
+    for(int i=0; i<puertas.size(); i++){
+        int origen=puertas[i].HabA;
+        int destino=puertas[i].HabB;
+
+        float x1=hab[origen].rectangulo.centroX();
+        float y1=hab[origen].rectangulo.centroY();
+
+        float x2=hab[destino].rectangulo.centroX();
+        float y2=hab[destino].rectangulo.centroY();
+
+        float diferenciaX=x2-x1;
+        float diferenciaY=y2-y1;
+        float distancia=sqrt(diferenciaX*diferenciaX+diferenciaY*diferenciaY);
+        
+        grafo.Arista(origen, destino, distancia);
     }
 }
