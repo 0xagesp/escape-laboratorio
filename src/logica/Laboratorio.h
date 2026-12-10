@@ -2,11 +2,11 @@
 #define laboratorio_h
 #include <iostream>
 #include <vector>
-using namespace std;
+#include <Tipos.h>
 
 struct Habitacion{
     int id;
-    string nombre;
+    std::string nombre;
     int x;
     int y;
     float ancho;
@@ -30,9 +30,9 @@ struct pasillo{
 
 class lab{
     private:
-    vector<Habitacion> hab;
-    vector<PuertaH> puertas;
-    vector<pasillo> pasillos; 
+    std::vector<Habitacion> hab;
+    std::vector<PuertaH> puertas;
+    std::vector<pasillo> pasillos; 
     public:
     lab();
 
