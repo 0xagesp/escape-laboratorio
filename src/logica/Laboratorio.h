@@ -7,10 +7,8 @@
 struct Habitacion{
     int id;
     std::string nombre;
-    int x;
-    int y;
-    float ancho;
-    float alto;
+    Rect2d rectangulo;
+    bool tieneCamara;
 };
 
 struct PuertaH{
@@ -18,14 +16,12 @@ struct PuertaH{
     int HabA;
     int HabB;
     bool abierta;
+    TipoAcceso acceso;
 };
 
 struct pasillo{
     int id;
-    int x;
-    int y;
-    int ancho;
-    int alto;
+    Rect2d rectangulo;
 };
 
 class lab{
@@ -38,6 +34,7 @@ class lab{
 
     void cargarmapa();
     void mostrarHab();
+    void mostrarpuertas();
     void mostrarpasillos();
 };
 

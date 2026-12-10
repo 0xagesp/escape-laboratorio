@@ -1,33 +1,34 @@
 #include "Laboratorio.h"
+using namespace std;
 
 lab::lab(){
 
 }
 
 void lab::cargarmapa(){
-    hab.push_back({0, "Criogenia", 100, 100, 200, 150});
-    hab.push_back({1, "Laboratorio 1", 350, 100, 200, 150});
-    hab.push_back({2, "Laboratorio 2", 600, 100, 200, 150});
-    hab.push_back({3, "Almacen", 350, 300, 200, 150});
-    hab.push_back({4, "Servidores", 600, 300, 200, 150});
-    hab.push_back({5, "Ventilacion", 350, 500, 200, 150});
-    hab.push_back({6, "Laboratorio 3", 600, 500, 200, 150});
-    hab.push_back({7, "Control de Seguridad", 850, 500, 200, 150});
-    hab.push_back({8, "Cuarto de Maquinas", 850, 700, 200, 150});
-    hab.push_back({9, "Hangar", 1100, 700, 200, 150});
+    hab.push_back({0, "Criogenia", 40, 60, 200, 150});
+    hab.push_back({1, "Laboratorio 1", 240, 60, 200, 150});
+    hab.push_back({2, "Laboratorio 2", 440, 60, 200, 150});
+    hab.push_back({3, "Almacen", 240, 240, 200, 150});
+    hab.push_back({4, "Servidores", 440, 240, 200, 150});
+    hab.push_back({5, "Ventilacion", 240, 420, 200, 150});
+    hab.push_back({6, "Laboratorio 3", 440, 420, 200, 150});
+    hab.push_back({7, "Control de Seguridad", 640, 420, 200, 150});
+    hab.push_back({8, "Cuarto de Maquinas", 840, 420, 200, 150});
+    hab.push_back({9, "Hangar", 1040, 420, 200, 150});
 
-    puertas.push_back({0, 0, 1, true});
-    puertas.push_back({1, 1, 2, true});
-    puertas.push_back({2, 1, 3, true});
-    puertas.push_back({3, 2, 4, true});
-    puertas.push_back({4, 3, 4, true});
-    puertas.push_back({5, 3, 5, true});
-    puertas.push_back({6, 4, 6, true});
-    puertas.push_back({7, 5, 6, true});
-    puertas.push_back({8, 6, 7, true});
-    puertas.push_back({9, 7, 8, true});
-    puertas.push_back({10, 8, 9, true});
-    puertas.push_back({11, 4, 7, true});
+    puertas.push_back({0, 0, 1, true, TipoAcceso::LIBRE});
+    puertas.push_back({1, 1, 2, false, TipoAcceso::TARJETA_AZUL});
+    puertas.push_back({2, 1, 3, true, TipoAcceso::LIBRE});
+    puertas.push_back({3, 2, 4, false, TipoAcceso::TARJETA_ROJA});
+    puertas.push_back({4, 3, 4, true, TipoAcceso::LIBRE});
+    puertas.push_back({5, 3, 5, false, TipoAcceso::HERRAMIENTA});
+    puertas.push_back({6, 4, 6, false, TipoAcceso::ENERGIA});
+    puertas.push_back({7, 5, 6, true, TipoAcceso::LIBRE});
+    puertas.push_back({8, 6, 7, true, TipoAcceso::LIBRE});
+    puertas.push_back({9, 7, 8, false, TipoAcceso::TARJETA_AZUL});
+    puertas.push_back({10, 8, 9, false, TipoAcceso::SALIDA});
+    puertas.push_back({11, 4, 7, true, TipoAcceso::LIBRE});
 
     //horizontales
     pasillos.push_back({0, 300, 160, 50, 30});
@@ -53,7 +54,7 @@ void lab::mostrarHab(){
     for(int i=0; i<hab.size(); i++){
         cout << "Habitacion: " << hab[i].nombre << endl;
         cout << "ID: " << hab[i].id << endl;
-        cout << "Posicion: (" << hab[i].x << ", " << hab[i].y << ") " << endl;
+        cout << "Posicion: (" << hab[i].rectangulo.x << ", " << hab[i].rectangulo.y << ") " << endl;
         cout << endl;
     }
 }
@@ -62,8 +63,8 @@ void lab::mostrarpasillos(){
     cout << "--- Pasillos ---" << endl;
     for(int i=0; i<pasillos.size(); i++){
         cout << "ID: " << pasillos[i].id << endl;
-        cout << "Posicion: (" << pasillos[i].x << ", " << pasillos[i].y << ") " << endl;
-        cout << "Tamanio: " << pasillos[i].alto << "x" << pasillos[i].ancho << endl;
+        cout << "Posicion: (" << pasillos[i].rectangulo.x << ", " << pasillos[i].rectangulo.y << ") " << endl;
+        cout << "Tamanio: " << pasillos[i].rectangulo.alto << "x" << pasillos[i].rectangulo.ancho << endl;
         cout << endl;
     }
 }
