@@ -16,6 +16,9 @@ const float RADIO_JUGADOR = 11.0f;
 const float RADIO_ROBOT = 12.0f;
 const float DISTANCIA_INTERACCION = 38.0f;
 
+//temporizador escudos e inmovilizacion 
+const float TIEMPO_INVULNERABLE = 1.5f; //tiempo sin recibir daño
+const float TIEMPO_ATURDIDO = 5.0f; //tiempo que el puslo paraliza los robots
 
 
 struct Rect2d {
