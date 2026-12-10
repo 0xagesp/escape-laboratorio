@@ -23,12 +23,10 @@ struct Rect2d {
     float y;
     float ancho;
     float alto;
-    //x, y esquina superior izquierda del rectangulo (0,0)
-    //ancho y alto que tanto se extienden hacia la derecha y hacia abajo
 
     bool contienePunto(float px, float py) const{
         return px >= x && px <= (x + ancho) && py >= y && py <= (y + alto);
-    } // verificar si un punto px, py cae dentro o si esta al borde del rectangulo donde se encuentra(pasillo, habitacion, puesta)
+    }
 
     float centroX() const { return x + ancho * 0.5f;}
     float centroY() const { return y + alto *0.5f;}
