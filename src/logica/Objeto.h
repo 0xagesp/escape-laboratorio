@@ -13,7 +13,7 @@ class Objeto : public Entidad{
     Objeto(float px, float py, int zona, string nombre, TipoAcceso tipo);
     void act(float deltaTime)override;
     void recoger();
-    bool recogido();
-    string nombre()const;
+    bool yarecogido()const;
+    string obnombre()const;
     TipoAcceso obtenerTipo()const;
 };
