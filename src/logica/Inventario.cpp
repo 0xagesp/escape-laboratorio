@@ -1,0 +1,28 @@
+#include "Inventario.h"
+Inventario::Inventario(){
+    for(int i=0; i<TAMANIO; i++){
+        tabla[i].tipo=TipoAcceso::LIBRE;
+        tabla[i].cantidad=0;
+        tabla[i].ocupada=false;
+    }
+}
+int Inventario::funcioHash(TipoAcceso tipo)const{
+    int valor=static_cast<int>(tipo);
+    return valor % TAMANIO;
+}
+void Inventario::agregar(TipoAcceso tipo){
+    int posicion=funcioHash(tipo);
+    for(int i=0;i<TAMANIO;i++){
+        int indice=(posicion+i)%TAMANIO;
+        if(!tabla[indice].ocupada){
+            tabla[indice].tipo=tipo;
+            tabla[indice].cantidad=1;
+            tabla[indice].ocupada=true;
+            return;
+        }
+        if(tabla[indice].tipo==tipo){
+            tabla[indice].cantidad++;
+            return;
+        }
+    }
+}
