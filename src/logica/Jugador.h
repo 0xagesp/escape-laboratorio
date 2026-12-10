@@ -14,5 +14,5 @@ class Jugador : public Entidad{
     void recibirDanio();
     void curar();
     int obtenerVidas() const;
-    bool estaInvulnerabe() const;
+    bool estaInvulnerable() const;
 };
