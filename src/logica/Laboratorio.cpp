@@ -99,3 +99,7 @@ void lab::construirGrafo(){
         grafo.Arista(origen, destino, distancia);
     }
 }
+
+void lab::mostrarGrafo(){
+    grafo.mostrarGrafo();
+}
