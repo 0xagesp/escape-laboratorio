@@ -16,6 +16,10 @@ class Grafo{
     void limpiar();
     void Arista(int origen, int destino, float peso);
     void mostrarGrafo();
+
+    std::vector<int>BFS(int inicio);
+    std::vector<int>BFSruta(int inicio, int destino);
+    std::vector<int>BFSDistancia(int inicio, int destino);
 };
 
 #endif
