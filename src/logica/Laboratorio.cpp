@@ -59,6 +59,16 @@ void lab::mostrarHab(){
     }
 }
 
+void lab::mostrarpuertas(){
+    cout << "--- Puertas ---" << endl;
+    for(int i=0; i<puertas.size(); i++){
+        cout << "ID: " << puertas[i].id << endl;
+        cout << "Conecta habitaciones: " << puertas[i].HabA << " y " << puertas[i].HabB << endl;
+        cout << "Estado: " << (puertas[i].abierta ? "Abierta" : "Cerrada") << endl;
+        cout << endl;
+    }
+}
+
 void lab::mostrarpasillos(){
     cout << "--- Pasillos ---" << endl;
     for(int i=0; i<pasillos.size(); i++){
