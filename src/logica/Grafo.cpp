@@ -96,3 +96,33 @@ std::vector<int> Grafo::BFSruta(int inicio, int destino){
     std::reverse(ruta.begin(), ruta.end());
     return ruta;
 }
+
+int Grafo::BFSDistancia(int inicio, int destino){
+    std::vector<int>distancia(NUM_ZONAS, -1);
+    std::queue<int> cola;
+
+    if(inicio<0 || inicio>=NUM_ZONAS || destino<0 || destino>=NUM_ZONAS){
+        return -1;
+    }
+
+    distancia[inicio]=0;
+    cola.push(inicio);
+
+    while(!cola.empty()){
+        int actual=cola.front();
+        cola.pop();
+
+        if(actual==destino){
+            return distancia[actual];
+        }
+
+        for(int i=0; i<adyacencia.size(); i++){
+            int vecino=adyacencia[actual][i].first;
+            if(distancia[vecino]==-1){
+                distancia[vecino]=distancia[actual]+1;
+                cola.push(vecino);
+            }
+        }
+    }
+    return -1;
+}
