@@ -47,7 +47,7 @@ std::vector<int> Grafo::BFS(int inicio){
         int actual=cola.front();
         cola.pop();
         recorrido.push_back(actual);
-        for(int i=0; i<adyacencia.size(); i++){
+        for(int i=0; i<adyacencia[actual].size(); i++){
             int vecino=adyacencia[actual][i].first;
             if(!visitado[vecino]){
                 visitado[vecino]=true;
@@ -76,7 +76,7 @@ std::vector<int> Grafo::BFSruta(int inicio, int destino){
         if(actual==destino){
             break;
         }
-        for(int i=0; i<adyacencia.size(); i++){
+        for(int i=0; i<adyacencia[actual].size(); i++){
             int vecino=adyacencia[actual][i].first;
             if(!visitado[vecino]){
                 visitado[vecino]=true;
@@ -116,7 +116,7 @@ int Grafo::BFSDistancia(int inicio, int destino){
             return distancia[actual];
         }
 
-        for(int i=0; i<adyacencia.size(); i++){
+        for(int i=0; i<adyacencia[actual].size(); i++){
             int vecino=adyacencia[actual][i].first;
             if(distancia[vecino]==-1){
                 distancia[vecino]=distancia[actual]+1;
