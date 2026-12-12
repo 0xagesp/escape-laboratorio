@@ -20,6 +20,9 @@ class Grafo{
     std::vector<int>BFS(int inicio);
     std::vector<int>BFSruta(int inicio, int destino);
     int BFSDistancia(int inicio, int destino);
+
+    std::vector<bool>DFSAlcanzables(int inicio);
+    std::vector<int>DFSOrden(int inicio);
 };
 
 #endif

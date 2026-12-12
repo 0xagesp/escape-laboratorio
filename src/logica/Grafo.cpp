@@ -2,6 +2,7 @@
 #include <iostream>
 #include <queue>
 #include <algorithm>
+#include <stack>
 
 Grafo::Grafo(){
     adyacencia.resize(NUM_ZONAS);
@@ -125,4 +126,40 @@ int Grafo::BFSDistancia(int inicio, int destino){
         }
     }
     return -1;
+}
+
+std::vector<int> Grafo::DFSOrden(int inicio){
+    std::vector<int> recorrido;
+    std::vector<bool> visitado(NUM_ZONAS, false);
+    std::stack<int> pila;
+    if(inicio<0 || inicio>=NUM_ZONAS){
+        return recorrido;
+    }
+    pila.push(inicio);
+    while(!pila.empty()){
+        int actual=pila.top();
+        pila.pop();
+        if(visitado[actual]){
+            continue;
+        }
+        visitado[actual]=true;
+        recorrido.push_back(actual);
+        for(int i=adyacencia[actual].size()-1; i>=0; i++){
+            int vecino=adyacencia[actual][i].first;
+            if(!visitado[vecino]){
+                pila.push(vecino);
+            }
+        }
+    }
+    return recorrido;
+}
+
+std::vector<bool> Grafo::DFSAlcanzables(int inicio){
+    std::vector<bool> alcanzables(NUM_ZONAS);
+    std::vector<int> recorrido=DFSOrden(inicio);
+    for(int i=0; i<recorrido.size(); i++){
+        int habitacion=recorrido[i];
+        alcanzables[habitacion]=true;
+    }
+    return alcanzables;
 }
