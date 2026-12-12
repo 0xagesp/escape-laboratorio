@@ -26,3 +26,34 @@ void Inventario::agregar(TipoAcceso tipo){
         }
     }
 }
+bool Inventario::tiene(TipoAcceso tipo)const{
+    int posicion=funcioHash(tipo);
+    for(int i=0; i<TAMANIO;i++){
+        int indice=(posicion+i)%TAMANIO;
+        if(!tabla[indice].ocupada){
+            return false;
+        }
+        if(tabla[indice].tipo==tipo&&tabla[indice].cantidad>0){
+            return true;
+        }
+    }
+    return false;
+}
+bool Inventario::usar(TipoAcceso tipo){
+    int posicion=funcioHash(tipo);
+    for(int i=0; i<TAMANIO;i++){
+        int indice=(posicion+i)%TAMANIO;
+        if(!tabla[indice].ocupada){
+            return false;
+        }
+        if(tabla[indice].tipo==tipo&&tabla[indice].cantidad>0){
+            tabla[indice].cantidad--;
+            return true;
+        }
+    }
+    return false;
+}
+Inventario& Inventario::operator+=(const Objeto& objeto){
+    agregar(objeto.obtenerTipo());
+    return *this;
+}
