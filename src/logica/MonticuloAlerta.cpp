@@ -1,13 +1,17 @@
 #include "MonticuloAlerta.h"
+#include <iostream>
 
-bool MontAlerta::comp(const Alerta &a, const Alerta &b) const{ //a = Padre, b = Actual (Hijo)
-                                                                //Retorna verdadero si a tiene menor prioridad que b
-    if(a.prior != b.prior)  return a.prior > b.prior;
+bool MontAlerta::comp(const Alerta &a, const Alerta &b) const{ //FUNCION DE DESEMPATE 
+    //a = Padre, b = Actual (Hijo)
+    if(a.prior != b.prior) return a.prior > b.prior; //Si no tienen la misma prioridad, retorna
+                                                    //Verdadero si (a) tiene mayor no. de prioridad que (b)
+                                                    //(Si b tiene que ir antes en el monticulo)
 
-    return a.time > b.time;
+    return a.time > b.time; //Retorna verdadero si (a) llego despues de (b)
+
 }
 
-void MontAlerta::up(int i){ 
+void MontAlerta::up(int i){ //FUNCION DE FLOTAR
     while(i > 0){
         int p = padre(i);
         
@@ -22,7 +26,7 @@ void MontAlerta::up(int i){
     }
 }
 
-void MontAlerta::insert(const Alerta &a){
+void MontAlerta::insert(const Alerta &a){ //FUNCION DE INSERCION
     datos.push_back(a);
 
     int i = static_cast<int> (datos.size() - 1);
@@ -31,56 +35,68 @@ void MontAlerta::insert(const Alerta &a){
 
 }
 
-void MontAlerta::down(int n){ //Funciona junto a pop - hunde el elemento intercambiado en raiz
-    
-    int i = 0; //Indice del elemento a intercambiar en la comparacion
-                    //inicializamos en 0 para funcionar el hundimiento
+void MontAlerta::down(int n){//FUNCION DE HUNDIMIENTO
 
-    int p  = n; //Buscamos la posicion del ultimo elemento
-                //Lo guardamos en la variable de padre
+    int p = 0;
 
-    p = i; //Asignamos un 0 al indice del padre
+    //Posiciones del Elemento hijo izquierdo y derecho
+    int l = hijoL(p);
+    int r = hijoR(p); 
+    int m = p; //Posicion del elemento de mayor prioridad entre los hijos
 
-    Alerta inter; //Copia de Alerta para INTERCAMBIO
+    Alerta aux; //Variable Auxiliar de Intercambio
 
-    int left = hijoL(p); //Indice del Hijo Izquierdo
-    int right = hijoR(p); //Indice del Hijo Derecho
+    while(true){
 
-    while(left <= n){
+        if(l <= n && comp(datos[p], datos[l])) m = l;
+
+        if(r <= n && comp(datos[m], datos[r])) m = r;
         
-        if(comp(datos[p], datos[left])){ //Compara con el Hijo Izquierdo
-            i = left;
-        }
+        if(p != m){
+            aux = datos[p];
+            datos[p] = datos[m];
+            datos[m] = aux;
+            p = m;
+        }else{ break; }
 
-        if(right <= n && (comp(datos[p], datos[right]) && comp(datos[left], datos[right]))){   //VERIFICA QUE LA ALERTA en IZQ
-                                                //SEA DE MAYOR PRIORIDAD QUE LA DE LA DER
-            i = right;
-        }
-        
-        if(p != i){
-            inter = datos[i];
-            datos[i] = datos[p];
-            datos[p] = inter;
-            p = i;
-        }else{
-            break;
-        }
-
-        left = hijoL(p);
-        right = hijoR(p);
+        l = hijoL(p);
+        r = hijoR(p);
     }
+  
 }
 
-void MontAlerta::pop(){
- 
-    Alerta last = datos.front(); //Guarda la informacion de la alerta a extraer
+void MontAlerta::pop(){ //FUNCION DE EXTRACCION
+    if(datos.empty()){ 
+        return;
+    }
 
-    //cout<<"Tarea: P"<<last.prior<<" | '"<<last.motivo<<" en "<<last.zoneId<<" terminada...\n";
-    
     datos.front() = datos.back();
     datos.pop_back();
 
-    int n = static_cast<int> (datos.size() - 1); //Indice del ultimo elemento
-    down(n);
+    if(!datos.empty()) down(static_cast <int> (datos.size() - 1));
 
 }
+
+bool MontAlerta::vacio() const{ return datos.empty(); } //FUNCION DE (vacio?)
+
+const Alerta &MontAlerta::sTop() const{ //FUNCION DE EXTRAER EL PRIMERO EN EL MONTICULO
+    return datos.front();
+}
+
+int MontAlerta::tam() const{ return static_cast<int> (datos.size()); } //FUNCINO DE RETORNO DE TAMANIO
+
+void MontAlerta::clean() { //FUNCION DE VACIADO
+    while(!datos.empty()) datos.pop_back();
+    //cout<<"No quedan mas tareas por completar...\n";
+}
+
+/*void MontAlerta::printOrd() const{ //FUNCION DE PRUEBA:IMPRIMIR TODO EL MONTICULO POR INDICE CONSECUTIVO
+    std::cout<<"Monticulo =====\n\n"
+    <<"n |Prior||Time ||Motivo \n";
+    for(size_t i = 0; i<datos.size(); i++){
+        std::cout<<i<<" | ("<<datos[i].prior<<") || ("<<datos[i].time<<") || "<<datos[i].motivo<<" \n";
+    }
+
+    std::cout<<"\n\n";
+
+}*/
