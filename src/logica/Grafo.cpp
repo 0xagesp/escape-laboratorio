@@ -3,6 +3,8 @@
 #include <queue>
 #include <algorithm>
 #include <stack>
+#include <limits>
+#include <functional>
 
 Grafo::Grafo(){
     adyacencia.resize(NUM_ZONAS);
@@ -162,4 +164,76 @@ std::vector<bool> Grafo::DFSAlcanzables(int inicio){
         alcanzables[habitacion]=true;
     }
     return alcanzables;
+}
+
+std::vector<float> Grafo::Dijkstra(int inicio){
+    if(inicio<0 || inicio>=adyacencia.size()){
+        return {};
+    }
+
+    std::vector<float> distancias(adyacencia.size(), std::numeric_limits<float>::infinity());
+    std::priority_queue<std::pair<float, int>, std::vector<std::pair<float, int>>, std::greater<std::pair<float, int>>> pendientes;
+    distancias[inicio]=0;
+    pendientes.push({0, inicio});
+    while(!pendientes.empty()){
+        float distanciaActual=pendientes.top().first;
+        int actual=pendientes.top().second;
+        pendientes.pop();
+        if(distanciaActual<distancias[actual])
+            continue;
+
+        for(auto vecino: adyacencia[actual]){
+            int destino=vecino.first;
+            float peso=vecino.second;
+            float nuevaDistancia=distanciaActual+peso;
+            if(nuevaDistancia<distancias[destino]){
+                distancias[destino]=nuevaDistancia;
+                pendientes.push({nuevaDistancia, destino});
+            }
+        }
+    }
+    return distancias;
+}
+
+std::vector<int> Grafo::DijkstraRuta(int inicio, int destino){
+    if(inicio<0 || inicio>=NUM_ZONAS || destino<0 || destino>=NUM_ZONAS){
+        return {};
+    }
+    std::vector<float> distancias(adyacencia.size(), std::numeric_limits<float>::infinity());
+    std::vector<int> padre(adyacencia.size(), -1);
+    std::priority_queue<std::pair<float, int>, std::vector<std::pair<float, int>>, std::greater<std::pair<float, int>>> pendientes;
+    distancias[inicio]=0;
+    pendientes.push({0, inicio});
+    while(!pendientes.empty()){
+        float distanciaActual=pendientes.top().first;
+        int actual=pendientes.top().second;
+        pendientes.pop();
+        if(distanciaActual>distancias[actual]){
+            continue;
+        }
+        if(actual==destino){
+            break;
+        }
+        for(auto vecino: adyacencia[actual]){
+            int siguiente=vecino.first;
+            float peso=vecino.second;
+            float nuevaDistancia=distanciaActual+peso;
+            if(nuevaDistancia<distancias[siguiente]){
+                distancias[siguiente]=nuevaDistancia;
+                padre[siguiente]=actual;
+                pendientes.push({nuevaDistancia, siguiente});
+            }
+        }
+    }
+    if(distancias[destino]==std::numeric_limits<float>::infinity())
+        return {};
+
+    std::vector<int>ruta;
+    int actual=destino;
+    while(actual!=-1){
+        ruta.push_back(actual);
+        actual=padre[actual];
+    }
+    std::reverse(ruta.begin(), ruta.end());
+    return ruta;
 }

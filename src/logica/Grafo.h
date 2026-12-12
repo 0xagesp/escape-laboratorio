@@ -23,6 +23,9 @@ class Grafo{
 
     std::vector<bool>DFSAlcanzables(int inicio);
     std::vector<int>DFSOrden(int inicio);
+
+    std::vector<float>Dijkstra(int inicio);
+    std::vector<int>DijkstraRuta(int inicio, int destino);
 };
 
 #endif
