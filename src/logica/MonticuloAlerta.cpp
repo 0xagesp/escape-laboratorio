@@ -1,5 +1,4 @@
 #include "MonticuloAlerta.h"
-#include <iostream>
 
 bool MontAlerta::comp(const Alerta &a, const Alerta &b) const{ //FUNCION DE DESEMPATE 
     //a = Padre, b = Actual (Hijo)
