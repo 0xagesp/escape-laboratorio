@@ -3,6 +3,7 @@
 #include "Jugador.h"
 #include "Inventario.h"
 #include <iostream>
+#include "Tipos.h"
 using namespace std;
 class Hud{
     private:
