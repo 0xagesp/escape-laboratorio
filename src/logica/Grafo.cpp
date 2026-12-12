@@ -144,7 +144,7 @@ std::vector<int> Grafo::DFSOrden(int inicio){
         }
         visitado[actual]=true;
         recorrido.push_back(actual);
-        for(int i=adyacencia[actual].size()-1; i>=0; i++){
+        for(int i=adyacencia[actual].size()-1; i>=0; i--){
             int vecino=adyacencia[actual][i].first;
             if(!visitado[vecino]){
                 pila.push(vecino);
@@ -155,7 +155,7 @@ std::vector<int> Grafo::DFSOrden(int inicio){
 }
 
 std::vector<bool> Grafo::DFSAlcanzables(int inicio){
-    std::vector<bool> alcanzables(NUM_ZONAS);
+    std::vector<bool> alcanzables(NUM_ZONAS, false);
     std::vector<int> recorrido=DFSOrden(inicio);
     for(int i=0; i<recorrido.size(); i++){
         int habitacion=recorrido[i];
