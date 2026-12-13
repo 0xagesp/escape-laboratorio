@@ -1,6 +1,5 @@
 #ifndef laboratorio_h
 #define laboratorio_h
-#include <iostream>
 #include <vector>
 #include "Tipos.h"
 #include "Grafo.h"

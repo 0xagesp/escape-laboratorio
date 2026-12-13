@@ -1,9 +1,8 @@
 #include "RenderMapa.h"
-#include <iostream>
 
 RenderMapa::RenderMapa(){
-    if(!texturaMapa.loadFromFile("escape-de-laboratorio.png")){
-        std::cout << "Error al abrir el mapa " << std::endl;
+    if(!texturaMapa.loadFromFile("Assets/escape-de-laboratorio.png")){
+        std::cout << "Error al abrir el mapa" << std::endl;
         return;
     }
     spriteMapa.emplace(texturaMapa);
