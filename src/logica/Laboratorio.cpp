@@ -1,5 +1,6 @@
 #include "Laboratorio.h"
 #include <cmath>
+#include <iostream>
 using namespace std;
 
 lab::lab(){
@@ -37,22 +38,22 @@ void lab::cargarmapa(){
     puertas.push_back({11, 4, 7, true, TipoAcceso::LIBRE, {576, 256, 32, 32}});
 
     //horizontales
-    pasillos.push_back({0, {192, 80, 32, 32}});
-    pasillos.push_back({1, {384, 80, 32, 32}});
-    pasillos.push_back({2, {288, 144, 32, 80}});
-    pasillos.push_back({3, {480, 144, 32, 80}});
-    pasillos.push_back({4, {384, 256, 32, 32}});
-    pasillos.push_back({5, {288, 320, 32, 80}});
-    pasillos.push_back({6, {480, 320, 32, 80}});
+    pasillos.push_back({0, 0, 1, {192, 80, 32, 32}});
+    pasillos.push_back({1, 1, 2, {384, 80, 32, 32}});
+    pasillos.push_back({2, 1, 3, {288, 144, 32, 80}});
+    pasillos.push_back({3, 2, 4, {480, 144, 32, 80}});
+    pasillos.push_back({4, 3, 4, {384, 256, 32, 32}});
+    pasillos.push_back({5, 3, 5, {288, 320, 32, 80}});
+    pasillos.push_back({6, 4, 6, {480, 320, 32, 80}});
 
     //verticales
-    pasillos.push_back({7, {384, 432, 32, 32}});
-    pasillos.push_back({8, {576, 432, 32, 32}});
-    pasillos.push_back({9, {768, 432, 32, 32}});
-    pasillos.push_back({10, {960, 432, 32, 32}});
+    pasillos.push_back({7, 5, 6, {384, 432, 32, 32}});
+    pasillos.push_back({8, 6, 7, {576, 432, 32, 32}});
+    pasillos.push_back({9, 7, 8, {768, 432, 32, 32}});
+    pasillos.push_back({10, 8, 9, {960, 432, 32, 32}});
 
     //Servidores a control de seguridad
-    pasillos.push_back({11, {576, 256, 32, 176}});
+    pasillos.push_back({11, 4, 7, {576, 256, 32, 176}});
 }
 
 void lab::mostrarHab(){
@@ -86,7 +87,7 @@ void lab::mostrarpasillos(){
 
 void lab::construirGrafo(){
     grafo.limpiar();
-    for(const PuertaH puerta: puertas){
+    for(const PuertaH& puerta: puertas){
         if(puerta.abierta){
             int origen=puerta.HabA;
             int destino=puerta.HabB;
@@ -178,7 +179,7 @@ const std::vector<pasillo>& lab::obtenerPasillos() const{
     return pasillos;
 }
 
-bool lab::jugador(float x, float y, float radio) const{
+bool lab::jugadorMovimiento(float x, float y, float radio) const{
     if(!transitable(x, y)){
         return false;
     }

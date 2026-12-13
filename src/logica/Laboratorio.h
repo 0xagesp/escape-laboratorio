@@ -22,6 +22,8 @@ struct PuertaH{
 
 struct pasillo{
     int id;
+    int HabA;
+    int HabB;
     Rect2d rectangulo;
 };
 
@@ -48,7 +50,7 @@ class lab{
     const std::vector<Habitacion>& obtenerHabitaciones() const;
     const std::vector<PuertaH>& obtenerPuertas() const;
     const std::vector<pasillo>& obtenerPasillos() const;
-    bool jugador(float x, float y, float radio) const;
+    bool jugadorMovimiento(float x, float y, float radio) const;
 
     //algoritmos de busqueda
     std::vector<int> BFS(int inicio);
