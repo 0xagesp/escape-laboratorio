@@ -14,6 +14,7 @@ class Inventario{
     Inventario();
     void agregar(TipoAcceso tipo);
     bool tiene(TipoAcceso tipo)const;
+    int obtenerCantidad(TipoAcceso tipo)const;
     bool usar(TipoAcceso tipo);
     Inventario& operator+=(const Objeto& objeto);
 };

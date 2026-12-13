@@ -10,5 +10,5 @@ class ObjetosEnZonas{
     vector<Objeto> objetos;
     public:
     void agregarObjeto(const Objeto& objeto);
-    void recogerCercanos(const Jugador& jugador, Inventario& inventario);
+    void recogerCercanos(Jugador& jugador);
 };

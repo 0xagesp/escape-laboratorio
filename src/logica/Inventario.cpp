@@ -39,6 +39,19 @@ bool Inventario::tiene(TipoAcceso tipo)const{
     }
     return false;
 }
+int Inventario::obtenerCantidad(TipoAcceso tipo)const{
+    int posicion=funcioHash(tipo);
+    for(int i=0;i<TAMANIO;i++){
+        int indice=(posicion+i)%TAMANIO;
+        if(!tabla[indice].ocupada){
+            return 0;
+        }
+        if(tabla[indice].tipo==tipo){
+            return tabla[indice].cantidad;
+        }
+    }
+    return 0;
+}
 bool Inventario::usar(TipoAcceso tipo){
     int posicion=funcioHash(tipo);
     for(int i=0; i<TAMANIO;i++){

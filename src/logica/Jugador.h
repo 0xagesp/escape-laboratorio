@@ -1,10 +1,13 @@
 #pragma once
 #include "Entidad.h"
 #include "Tipos.h"
+#include "Inventario.h"
+#include "Objeto.h"
 
 class Jugador : public Entidad{
     private:
     int vidas;
+    Inventario inventario;
     bool invulnerable;
     float tiempoInvulnerable;
     public:
@@ -14,5 +17,10 @@ class Jugador : public Entidad{
     void recibirDanio();
     void curar();
     int obtenerVidas() const;
+    Inventario& obtenerInventario();
+    const Inventario& obtenerInventario()const;
     bool estaInvulnerable() const;
+    bool recogerObjeto(Objeto& objeto);
+    bool usarObjeto(TipoAcceso tipo);
+    bool estaVivo()const;
 };

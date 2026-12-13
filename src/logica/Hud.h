@@ -4,6 +4,8 @@
 #include "Inventario.h"
 #include <iostream>
 #include "Tipos.h"
+#include <SFML/Graphics.hpp>
+#include "PanelSistemas.h"
 using namespace std;
 class Hud{
     private:
@@ -11,12 +13,27 @@ class Hud{
     float tiempo;
     int zonaActual;
     string objetivo;
+    int tarjetaAzul;
+    int tarjetaRoja;
+    int herramientas;
+    int energia;
+    bool generadorListo;
+    bool servidoresListos;
+    bool ventilacionLista;
+    bool protocoloListo;
+    string alerta;
+    string estadoJugador;
     public:
     Hud();
-    void actualizar(const Jugador& jugador, float deltaTime);
+    void actualizar(const Jugador& jugador, float tiempoRestante);
+    void actualizarInventario(const Inventario& inventario);
+    void actualizarJugador(const Jugador& jugador);
     void establecerObjetivo(string nuevoObjeto);
+    void dibujar(sf::RenderWindow& ventana, sf::Font& fuente);
     int obtenerVidas()const;
     float obtenerTiempo()const;
     int obtenerZona()const;
     string obtenerObjetivo()const;
+    void actualizarObjetivos(const PanelSistemas& sistemas);
+    void establecerAlerta(string nuevaAlerta);
 };
