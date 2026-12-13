@@ -3,20 +3,25 @@
 using namespace std;
 
 lab::lab(){
-
+    cargarmapa();
+    construirGrafo();
 }
 
 void lab::cargarmapa(){
-    hab.push_back({0, "Criogenia", 40, 60, 160, 100, false});
-    hab.push_back({1, "Laboratorio 1", 240, 60, 160, 100, false});
-    hab.push_back({2, "Laboratorio 2", 440, 60, 160, 100, false});
-    hab.push_back({3, "Almacen", 240, 240, 160, 100, false});
-    hab.push_back({4, "Servidores", 440, 240, 160, 100, true});
-    hab.push_back({5, "Ventilacion", 240, 420, 160, 100, false});
-    hab.push_back({6, "Laboratorio 3", 440, 420, 160, 100, false});
-    hab.push_back({7, "Control de Seguridad", 640, 420, 160, 100, true});
-    hab.push_back({8, "Cuarto de Maquinas", 840, 420, 160, 100, false});
-    hab.push_back({9, "Hangar", 1040, 420, 160, 100, false});
+    hab.clear();
+    puertas.clear();
+    pasillos.clear();
+
+    hab.push_back({0, "Criogenia", 32, 48, 160, 96, false});
+    hab.push_back({1, "Laboratorio 1", 224, 48, 160, 96, false});
+    hab.push_back({2, "Laboratorio 2", 416, 48, 160, 96, false});
+    hab.push_back({3, "Almacen", 224, 224, 160, 96, false});
+    hab.push_back({4, "Servidores", 416, 224, 160, 96, true});
+    hab.push_back({5, "Ventilacion", 224, 400, 160, 96, false});
+    hab.push_back({6, "Laboratorio 3", 416, 400, 160, 96, false});
+    hab.push_back({7, "Control de Seguridad", 608, 400, 160, 96, true});
+    hab.push_back({8, "Cuarto de Maquinas", 800, 400, 160, 96, false});
+    hab.push_back({9, "Hangar", 992, 400, 160, 96, false});
 
     puertas.push_back({0, 0, 1, true, TipoAcceso::LIBRE, {200, 95, 40, 30}});
     puertas.push_back({1, 1, 2, false, TipoAcceso::TARJETA_AZUL, {400, 95, 40, 30}});
@@ -32,23 +37,22 @@ void lab::cargarmapa(){
     puertas.push_back({11, 4, 7, true, TipoAcceso::LIBRE, {600, 275, 30, 30}});
 
     //horizontales
-    pasillos.push_back({0, 200, 95, 40, 30});
-    pasillos.push_back({1, 400, 95, 40, 30});
-    pasillos.push_back({2, 400, 275, 40, 30});
-    pasillos.push_back({3, 400, 455, 40, 30});
-    pasillos.push_back({4, 600, 455, 40, 30});
-    pasillos.push_back({5, 800, 455, 40, 30});
-    pasillos.push_back({6, 1000, 455, 40, 30});
+    pasillos.push_back({0, {192, 80, 32, 32}});
+    pasillos.push_back({1, {384, 80, 32, 32}});
+    pasillos.push_back({2, {288, 144, 32, 80}});
+    pasillos.push_back({3, {480, 144, 32, 80}});
+    pasillos.push_back({4, {384, 256, 32, 32}});
+    pasillos.push_back({5, {288, 320, 32, 80}});
+    pasillos.push_back({6, {480, 320, 32, 80}});
 
     //verticales
-    pasillos.push_back({7, 305, 160, 30, 80});
-    pasillos.push_back({8, 505, 160, 30, 80});
-    pasillos.push_back({9, 305, 340, 30, 80});
-    pasillos.push_back({10, 505, 340, 30, 80});
+    pasillos.push_back({7, {384, 432, 32, 32}});
+    pasillos.push_back({8, {576, 432, 32, 32}});
+    pasillos.push_back({9, {768, 432, 32, 32}});
+    pasillos.push_back({10, {960, 432, 32, 32}});
 
     //Servidores a control de seguridad
-    pasillos.push_back({11, 600, 275, 100, 30});
-    pasillos.push_back({12, 685, 305, 30, 115});
+    pasillos.push_back({11, {576, 256, 32, 176}});
 }
 
 void lab::mostrarHab(){
@@ -129,6 +133,11 @@ int lab::zona(float x, float y) const{
 }
 
 bool lab::transitable(float x, float y) const{
+    for(const PuertaH& puerta: puertas){
+        if(!puerta.abierta && puerta.rectangulo.contienePunto(x, y)){
+            return false;
+        }
+    }
     for(const Habitacion& habitacion: hab){
         if(habitacion.rectangulo.contienePunto(x, y)){
             return true;
