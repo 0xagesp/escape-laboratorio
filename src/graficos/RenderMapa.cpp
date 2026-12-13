@@ -38,7 +38,7 @@ void RenderMapa::dibujar(sf::RenderWindow& ventana, const lab& laboratorio){
         forma.setPosition({puerta.rectangulo.x, puerta.rectangulo.y});
         forma.setSize({puerta.rectangulo.ancho, puerta.rectangulo.alto});
         forma.setFillColor(sf::Color::Transparent);
-        forma.setOutlineColor(puerta.abierta ? sf::Color(0, 255, 0, 100)  : sf::Color(255, 0, 0, 100));
+        forma.setOutlineColor(puerta.abierta ? sf::Color::Green  : sf::Color::Red);
         forma.setOutlineThickness(3);
         ventana.draw(forma);
     }

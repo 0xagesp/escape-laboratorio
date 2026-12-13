@@ -23,18 +23,18 @@ void lab::cargarmapa(){
     hab.push_back({8, "Cuarto de Maquinas", 800, 400, 160, 96, false});
     hab.push_back({9, "Hangar", 992, 400, 160, 96, false});
 
-    puertas.push_back({0, 0, 1, true, TipoAcceso::LIBRE, {200, 95, 40, 30}});
-    puertas.push_back({1, 1, 2, false, TipoAcceso::TARJETA_AZUL, {400, 95, 40, 30}});
-    puertas.push_back({2, 1, 3, true, TipoAcceso::LIBRE, {305, 160, 30, 80}});
-    puertas.push_back({3, 2, 4, false, TipoAcceso::TARJETA_ROJA, {505, 160, 30, 80}});
-    puertas.push_back({4, 3, 4, true, TipoAcceso::LIBRE, {400, 275, 40, 30}});
-    puertas.push_back({5, 3, 5, false, TipoAcceso::HERRAMIENTA, {305, 340, 30, 80}});
-    puertas.push_back({6, 4, 6, false, TipoAcceso::ENERGIA, {505, 340, 30, 80}});
-    puertas.push_back({7, 5, 6, true, TipoAcceso::LIBRE, {400, 455, 40, 30}});
-    puertas.push_back({8, 6, 7, true, TipoAcceso::LIBRE, {600, 455, 40, 30}});
-    puertas.push_back({9, 7, 8, false, TipoAcceso::TARJETA_AZUL, {800, 455, 40, 30}});
-    puertas.push_back({10, 8, 9, false, TipoAcceso::SALIDA, {1000, 455, 40, 30}});
-    puertas.push_back({11, 4, 7, true, TipoAcceso::LIBRE, {600, 275, 30, 30}});
+    puertas.push_back({0, 0, 1, true, TipoAcceso::LIBRE, {192, 80, 32, 32}});
+    puertas.push_back({1, 1, 2, false, TipoAcceso::TARJETA_AZUL, {384, 80, 32, 32}});
+    puertas.push_back({2, 1, 3, true, TipoAcceso::LIBRE, {288, 144, 32, 80}});
+    puertas.push_back({3, 2, 4, false, TipoAcceso::TARJETA_ROJA, {480, 144, 32, 80}});
+    puertas.push_back({4, 3, 4, true, TipoAcceso::LIBRE, {384, 256, 32, 32}});
+    puertas.push_back({5, 3, 5, false, TipoAcceso::HERRAMIENTA, {288, 320, 32, 80}});
+    puertas.push_back({6, 4, 6, false, TipoAcceso::ENERGIA, {480, 320, 32, 80}});
+    puertas.push_back({7, 5, 6, true, TipoAcceso::LIBRE, {384, 432, 32, 32}});
+    puertas.push_back({8, 6, 7, true, TipoAcceso::LIBRE, {576, 432, 32, 32}});
+    puertas.push_back({9, 7, 8, false, TipoAcceso::TARJETA_AZUL, {768, 432, 32, 32}});
+    puertas.push_back({10, 8, 9, false, TipoAcceso::SALIDA, {960, 432, 32, 32}});
+    puertas.push_back({11, 4, 7, true, TipoAcceso::LIBRE, {576, 256, 32, 32}});
 
     //horizontales
     pasillos.push_back({0, {192, 80, 32, 32}});
