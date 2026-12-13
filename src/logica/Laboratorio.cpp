@@ -127,3 +127,17 @@ int lab::zona(float x, float y) const{
     }
     return SIN_ZONA;
 }
+
+bool lab::transitable(float x, float y) const{
+    for(const Habitacion& habitacion: hab){
+        if(habitacion.rectangulo.contienePunto(x, y)){
+            return true;
+        }
+    }
+    for(const pasillo& pasillo: pasillos){
+        if(pasillo.rectangulo.contienePunto(x, y)){
+            return true;
+        }
+    }
+    return false;
+}
