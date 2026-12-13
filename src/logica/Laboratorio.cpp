@@ -101,3 +101,20 @@ void lab::construirGrafo(){
 void lab::mostrarGrafo(){
     grafo.mostrarGrafo();
 }
+
+bool lab::abrirPuerta(int ID, TipoAcceso accesoDisponible){
+    for(PuertaH& puerta: puertas){
+        if(puerta.id==ID){
+            if(puerta.abierta){
+                return true;
+            }
+            if(puerta.acceso!=TipoAcceso::LIBRE && puerta.acceso!=accesoDisponible){
+                return false;
+            }
+            puerta.abierta=true;
+            construirGrafo();
+            return true;
+        }
+    }
+    return false;
+}
