@@ -18,18 +18,18 @@ void lab::cargarmapa(){
     hab.push_back({8, "Cuarto de Maquinas", 840, 420, 160, 100, false});
     hab.push_back({9, "Hangar", 1040, 420, 160, 100, false});
 
-    puertas.push_back({0, 0, 1, true, TipoAcceso::LIBRE});
-    puertas.push_back({1, 1, 2, false, TipoAcceso::TARJETA_AZUL});
-    puertas.push_back({2, 1, 3, true, TipoAcceso::LIBRE});
-    puertas.push_back({3, 2, 4, false, TipoAcceso::TARJETA_ROJA});
-    puertas.push_back({4, 3, 4, true, TipoAcceso::LIBRE});
-    puertas.push_back({5, 3, 5, false, TipoAcceso::HERRAMIENTA});
-    puertas.push_back({6, 4, 6, false, TipoAcceso::ENERGIA});
-    puertas.push_back({7, 5, 6, true, TipoAcceso::LIBRE});
-    puertas.push_back({8, 6, 7, true, TipoAcceso::LIBRE});
-    puertas.push_back({9, 7, 8, false, TipoAcceso::TARJETA_AZUL});
-    puertas.push_back({10, 8, 9, false, TipoAcceso::SALIDA});
-    puertas.push_back({11, 4, 7, true, TipoAcceso::LIBRE});
+    puertas.push_back({0, 0, 1, true, TipoAcceso::LIBRE, {200, 95, 40, 30}});
+    puertas.push_back({1, 1, 2, false, TipoAcceso::TARJETA_AZUL, {400, 95, 40, 30}});
+    puertas.push_back({2, 1, 3, true, TipoAcceso::LIBRE, {305, 160, 30, 80}});
+    puertas.push_back({3, 2, 4, false, TipoAcceso::TARJETA_ROJA, {505, 160, 30, 80}});
+    puertas.push_back({4, 3, 4, true, TipoAcceso::LIBRE, {400, 275, 40, 30}});
+    puertas.push_back({5, 3, 5, false, TipoAcceso::HERRAMIENTA, {305, 340, 30, 80}});
+    puertas.push_back({6, 4, 6, false, TipoAcceso::ENERGIA, {505, 340, 30, 80}});
+    puertas.push_back({7, 5, 6, true, TipoAcceso::LIBRE, {400, 455, 40, 30}});
+    puertas.push_back({8, 6, 7, true, TipoAcceso::LIBRE, {600, 455, 40, 30}});
+    puertas.push_back({9, 7, 8, false, TipoAcceso::TARJETA_AZUL, {800, 455, 40, 30}});
+    puertas.push_back({10, 8, 9, false, TipoAcceso::SALIDA, {1000, 455, 40, 30}});
+    puertas.push_back({11, 4, 7, true, TipoAcceso::LIBRE, {600, 275, 30, 30}});
 
     //horizontales
     pasillos.push_back({0, 200, 95, 40, 30});
@@ -140,4 +140,21 @@ bool lab::transitable(float x, float y) const{
         }
     }
     return false;
+}
+
+int lab::puertaCercana(float x, float y) const{
+    int puertaMC=-1;
+    float distanciaMin=DISTANCIA_INTERACCION;
+    for(const PuertaH& puerta: puertas){
+        float centroX=puerta.rectangulo.centroX();
+        float centroY=puerta.rectangulo.centroY();
+        float dx=x-centroX;
+        float dy=y-centroY;
+        float distancia=sqrt(dx*dx+dy*dy);
+        if(distancia<=distanciaMin){
+            distanciaMin=distancia;
+            puertaMC=puerta.id;
+        }
+    }
+    return puertaMC;
 }

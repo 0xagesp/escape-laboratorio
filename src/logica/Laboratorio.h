@@ -18,6 +18,7 @@ struct PuertaH{
     int HabB;
     bool abierta;
     TipoAcceso acceso;
+    Rect2d rectangulo;
 };
 
 struct pasillo{
@@ -44,6 +45,7 @@ class lab{
     bool abrirPuerta(int ID, TipoAcceso accesoDisponible);
     int zona(float x, float y) const;
     bool transitable(float x, float y) const;
+    int puertaCercana(float x, float y) const;
 };
 
 #endif
