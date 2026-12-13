@@ -16,12 +16,29 @@ private:
     //metodos publicos y getters const
     std::size_t      desplazamientoAyuda = 0; //indice de la primera liinea visibleal hacer scroll en ayuda
 
-    static const std::size_t LINEAS_VISIBLES_AYUDA = 24; //cauntas lineas caben en el cuadro de ayuda
+    static const std::size_t LINEAS_VISIBLES_AYUDA = 18; //cauntas lineas caben en el cuadro de ayuda
+
+    sf::Texture texturaFondoMenu;
+    bool tieneFondoMenu = false;
+
+    // botones clickeables reutilizando Rect2d de Tipos.h
+    Rect2d btnMenuIniciar  = {95.f, 275.f, 420.f, 64.f};
+    Rect2d btnMenuAyuda    = {95.f, 360.f, 420.f, 60.f};
+    Rect2d btnMenuSalir    = {95.f, 441.f, 420.f, 60.f};
+    Rect2d btnFinReiniciar = {110.f, 595.f, 360.f, 52.f};
+    Rect2d btnFinAyuda     = {495.f, 595.f, 320.f, 52.f};
+    Rect2d btnFinMenu      = {840.f, 595.f, 330.f, 52.f};
+    Rect2d btnAyudaCerrar  = {1005.f, 65.f, 115.f, 36.f};
 
     //auxiliares existen para no repetir codigo de sfml en cada pantalla
     // Auxiliar 1: dibuja un cuadro/panel con relleno y borde
     void dibujarPanel(float x, float y, float ancho, float alto,
-                      sf::Color relleno, sf::Color borde) {
+        sf::Color relleno, sf::Color borde) {
+         sf::RectangleShape sombra({ancho, alto});
+        sombra.setPosition({x + 5.f, y + 6.f});
+        sombra.setFillColor(sf::Color(0, 0, 0, 95));
+        ventana.draw(sombra);
+
         sf::RectangleShape caja({ancho, alto});
         caja.setPosition({x, y});
         caja.setFillColor(relleno);
@@ -42,16 +59,149 @@ private:
     //sf::text en sfml 3 el constructor pide la fuente desde el inicio
     //std::round evita coordenadas decimales
 
+    void dibujarFondoMenu(){
+        if(tieneFondoMenu){
+            sf::Sprite spriteFondo(texturaFondoMenu);
+            sf::Vector2u tam = texturaFondoMenu.getSize();
+            if(tam.x > 0 && tam.y > 0){
+                spriteFondo.setScale({1280.0f / static_cast<float>(tam.x), 
+                720 / static_cast<float>(tam.y)});
+            }
+            ventana.draw(spriteFondo);
+
+            sf::RectangleShape velo({1280.0f, 720.0f});
+            velo.setPosition({0.0f, 0.0f});
+            velo.setFillColor(sf::Color(8, 13, 24, 105));
+            ventana.draw(velo);
+        }
+    }
+
+    //boton con efecto hover
+    void dibujarBoton(const Rect2d& rect, const std::string& etiqueta, sf::Color rellenoNormal,
+    sf::Color rellenoHover, sf::Color borde, sf::Color colorTexto){
+        sf::Vector2i mouse = sf::Mouse::getPosition(ventana);
+        float mx = static_cast<float>(mouse.x);
+        float my = static_cast<float>(mouse.y);
+
+        sf::Color relleno = rellenoNormal;
+        if(rect.contienePunto(mx, my)){
+            relleno = rellenoHover;
+        }
+        dibujarPanel(rect.x, rect.y, rect.ancho, rect.alto, relleno, borde);
+        sf::String textoUtf8 = sf::String::fromUtf8(etiqueta.begin(), etiqueta.end());
+        sf::Text texto(fuente, textoUtf8, 17);
+        texto.setStyle(sf::Text::Bold);
+        texto.setFillColor(colorTexto);
+        sf::FloatRect lim = texto.getLocalBounds();
+        float tx = rect.x + (rect.ancho - lim.size.x)* 0.5f - lim.position.x;
+        float ty = rect.y + (rect.alto - lim.size.y)* 0.5f - lim.position.y;
+        texto.setPosition({std::round(tx), std::round(ty)});
+        ventana.draw(texto);
+    }
+
+    std::string envolverTexto(const std::string& texto, std::size_t maxChars) {
+        std::string resultado;
+        std::size_t largoLinea = 0;
+        std::size_t i = 0;
+
+        while (i < texto.size()) {
+            if (texto[i] == '\n') {
+                resultado.push_back('\n');
+                largoLinea = 0;
+                i++;
+                continue;
+            }
+            if (texto[i] == ' ') {
+                i++;
+                continue;
+            }
+
+            std::size_t inicio = i;
+            while (i < texto.size() && texto[i] != ' ' && texto[i] != '\n') {
+                i++;
+            }
+            std::string palabra = texto.substr(inicio, i - inicio);
+
+            if (largoLinea > 0 && largoLinea + 1 + palabra.size() > maxChars) {
+                resultado.push_back('\n');
+                largoLinea = 0;
+            } else if (largoLinea > 0) {
+                resultado.push_back(' ');
+                largoLinea++;
+            }
+
+            resultado += palabra;
+            largoLinea += palabra.size();
+        }
+        return resultado;
+    }
+
 
     void procesarEventos() { //vacia la cola de eventos del sistmea operativo cada cuadro
     while (const std::optional evento = ventana.pollEvent()) {
         if (evento->is<sf::Event::Closed>()) { //detecta el clic en X y cierra
             ventana.close();
-        } else if (const auto* tecla = evento->getIf<sf::Event::KeyPressed>()) {
+        }else if(const auto* tecla = evento->getIf<sf::Event::KeyPressed>()) {
             manejarTeclaAccion(tecla->code); //si fue cualquiera otra tecla, extrae su codigo y se lo manda a manejarTeclaAccion
+            }
+        else if(const auto* clic = evento->getIf<sf::Event::MouseButtonPressed>()){
+            if(clic->button == sf::Mouse::Button::Left){
+                manejarClic(static_cast<float>(clic->position.x), static_cast<float>(clic->position.y));
+                }
+            }
+            else if (const auto* rueda = evento->getIf<sf::Event::MouseWheelScrolled>()) {
+        if (juego.ayudaVisible()) {
+            std::size_t total = juego.lineasAyuda().size();
+            std::size_t maxScroll = 0;
+            if (total > LINEAS_VISIBLES_AYUDA) {
+                maxScroll = total - LINEAS_VISIBLES_AYUDA;
+            }
+            if (rueda->delta > 0.0f && desplazamientoAyuda > 0) {
+                desplazamientoAyuda--;
+            } else if (rueda->delta < 0.0f && desplazamientoAyuda < maxScroll) {
+                desplazamientoAyuda++;
+            }
+         }
+     }
+        }
+    }
+
+
+    void manejarClic(float mx, float my) {
+        if (juego.ayudaVisible()) {
+            if (btnAyudaCerrar.contienePunto(mx, my)) {
+                juego.cerrarAyuda();
+                relojDelta.restart();
+            }
+            return;
+        }
+
+        if (juego.estado() == EstadoJuego::MENU) {
+            if (btnMenuIniciar.contienePunto(mx, my)) {
+                relojDelta.restart();
+                juego.nuevaPartida();
+            } else if (btnMenuAyuda.contienePunto(mx, my)) {
+                juego.alternarAyuda();
+                desplazamientoAyuda = 0;
+            } else if (btnMenuSalir.contienePunto(mx, my)) {
+                ventana.close();
+            }
+            return;
+        }
+
+        if (juego.estado() == EstadoJuego::VICTORIA || juego.estado() == EstadoJuego::DERROTA) {
+            if (btnFinReiniciar.contienePunto(mx, my)) {
+                relojDelta.restart();
+                juego.nuevaPartida();
+            } else if (btnFinAyuda.contienePunto(mx, my)) {
+                juego.alternarAyuda();
+                desplazamientoAyuda = 0;
+            } else if (btnFinMenu.contienePunto(mx, my)) {
+                juego.irAlMenu();
             }
         }
     }
+
 
     void manejarTeclaAccion(sf::Keyboard::Key tecla) {
         // tecla H: abre o cierra el panel de ayuda (y pausa la partida si estas jugando)
@@ -89,7 +239,7 @@ private:
             return; //return para bloquear las demas teclas
         }
 
-        //tecla ESC fuera de ayuda, en MENU cierra el juego, en otras pantallas vuelve al MENU
+        //tecla ESC fuera de ayuda, en menu cierra el juego, en otras pantallas vuelve al menu
         if (tecla == sf::Keyboard::Key::Escape) {
             if (juego.estado() == EstadoJuego::MENU) {
                 ventana.close();
@@ -99,7 +249,7 @@ private:
             return;
         }
 
-        //en MENU Enter o Espacio inician partida
+        //en menu enter o espacio inician partida
         if (juego.estado() == EstadoJuego::MENU) {
             if (tecla == sf::Keyboard::Key::Enter || tecla == sf::Keyboard::Key::Space) {
                 relojDelta.restart();
@@ -176,58 +326,86 @@ private:
     }
 
     void dibujarMenu() {
-        //dibuja encabezado, objetivo, controles y un top de records
-        dibujarPanel(40.f, 28.f, 1200.f, 664.f, sf::Color(16, 23, 36), sf::Color(45, 110, 170));
-        dibujarPanel(75.f, 48.f, 1130.f, 95.f, sf::Color(22, 34, 54), sf::Color(0, 200, 255));
-        dibujarTexto("ESCAPE DEL LABORATORIO ", 26, 105.f, 62.f, sf::Color(80, 225, 255));
-        dibujarTexto("Estructuras de Datos II y Programacion II | C++17 + SFML 3", 15, 105.f, 102.f, sf::Color(180, 210, 235));
+        dibujarFondoMenu();
 
-        //panel izquierdo, objetivo y controles
-        dibujarPanel(75.f, 165.f, 600.f, 420.f, sf::Color(20, 29, 44), sf::Color(60, 95, 140));
-        dibujarTexto("OBJETIVO Y CONTROLES", 18, 100.f, 185.f, sf::Color(255, 210, 80));
-        dibujarTexto(
-            "Escapa del laboratorio antes de 180 segundos.\n"
-            "Repara los sistemas principales, evade a los robots\n"
-            "centinela y desbloquea la salida hacia el Hangar.\n\n"
-            "[W/A/S/D] o [Flechas] : Moverse\n"
-            "[E] : Recoger objetos\n"
-            "[F] : Interactuar / Puertas / Terminales\n"
-            "[M] : Kit Medico   |   [Q] : Pulso EMP\n"
-            "[H] : Abrir/cerrar Ayuda (pausa en partida)\n"
-            "[R] : Reiniciar    |   [ESC] : Menu / Salir",
-            15, 100.f, 225.f, sf::Color(215, 225, 238));
+        // titulo grande centrado en negrita con sombra (sin caja que tape el fondo)
+        std::string tituloStr = "ESCAPE DEL LABORATORIO"; 
+        sf::String titUtf8 = sf::String::fromUtf8(tituloStr.begin(), tituloStr.end());
+        sf::Text txtSombra(fuente, titUtf8, 46);
+        txtSombra.setStyle(sf::Text::Bold);
+        sf::FloatRect limT = txtSombra.getLocalBounds();
+        float txTitulo = std::round((1280.f - limT.size.x) * 0.5f - limT.position.x);
+        txtSombra.setPosition({txTitulo + 3.f, 65.f});
+        txtSombra.setFillColor(sf::Color(0, 0, 0, 210));
+        ventana.draw(txtSombra);
 
-        //panel derecho, top de records reales del Arbol AVL (datos/records.dat)
-        dibujarPanel(705.f, 165.f, 500.f, 420.f, sf::Color(20, 29, 44), sf::Color(0, 190, 240));
-        dibujarTexto("TOP RECORDS (ARBOL AVL)", 17, 730.f, 185.f, sf::Color(100, 230, 255));
+        sf::Text txtTitulo(fuente, titUtf8, 46);
+        txtTitulo.setStyle(sf::Text::Bold);
+        txtTitulo.setPosition({txTitulo, 62.f});
+        txtTitulo.setFillColor(sf::Color(110, 235, 255));
+        ventana.draw(txtTitulo);
 
-        std::vector<Record> records = juego.ranking().enOrden();//llamada recorrido inorden
-        if (records.empty()) {//por si aun no hay records
+        // linea neon bajo el titulo y subtitulo corto
+        sf::RectangleShape linea({620.f, 3.f});
+        linea.setPosition({330.f, 128.f});
+        linea.setFillColor(sf::Color(0, 215, 255, 220));
+        ventana.draw(linea);
+
+        dibujarTexto("Escapa en menos de 180s   |   Repara los 3 sistemas   |   Evade los robots",
+                     16, 355.f, 144.f, sf::Color(220, 235, 250));
+
+        // columna izquierda: botones principales estilo videojuego
+        dibujarBoton(btnMenuIniciar, "INICIAR PARTIDA  [ENTER]",
+                     sf::Color(18, 98, 72, 235), sf::Color(28, 138, 102, 250),
+                     sf::Color(70, 245, 175), sf::Color(240, 255, 248));
+        dibujarBoton(btnMenuAyuda, "GUIA Y CONTROLES  [H]",
+                     sf::Color(22, 62, 104, 235), sf::Color(34, 92, 152, 250),
+                     sf::Color(80, 215, 255), sf::Color(235, 248, 255));
+        dibujarBoton(btnMenuSalir, "SALIR  [ESC]",
+                     sf::Color(96, 28, 38, 235), sf::Color(140, 42, 56, 250),
+                     sf::Color(245, 95, 108), sf::Color(255, 238, 240));
+
+        dibujarTexto("WASD Mover  |  E Recoger  |  F Interactuar  |  Q EMP  |  M Curar",
+                     13, 95.f, 522.f, sf::Color(195, 218, 240));
+
+        // columna derecha: panel compacto del ranking AVL (datos/records.dat)
+        dibujarPanel(695.f, 225.f, 490.f, 395.f, sf::Color(12, 20, 34, 205), sf::Color(0, 195, 245));
+        dibujarTexto("TOP RECORDS  (ARBOL AVL)", 18, 720.f, 244.f, sf::Color(100, 235, 255));
+
+        std::vector<Record> records = juego.ranking().enOrden();
+        if (records.empty()) {
             dibujarTexto("Sin records guardados aun.\nEscapa para registrar tu primer tiempo.",
-                         15, 730.f, 240.f, sf::Color(180, 195, 215));
+                         15, 720.f, 295.f, sf::Color(185, 205, 225));
         } else {
             std::size_t limite = records.size();
             if (limite > 6) {
                 limite = 6;
             }
             for (std::size_t i = 0; i < limite; i++) {
+                float yFila = 286.f + static_cast<float>(i) * 52.f;
+                sf::Color bordeFila = sf::Color(55, 95, 145);
+                sf::Color colorTexto = sf::Color(225, 235, 245);
+                if (i == 0) {
+                    bordeFila = sf::Color(255, 210, 75);
+                    colorTexto = sf::Color(255, 232, 125);
+                } else if (i == 1) {
+                    bordeFila = sf::Color(190, 205, 220);
+                } else if (i == 2) {
+                    bordeFila = sf::Color(215, 145, 90);
+                }
+                dibujarPanel(720.f, yFila, 440.f, 44.f, sf::Color(20, 32, 52, 230), bordeFila);
+
                 std::string fila = "#" + std::to_string(i + 1) +
                                    "   " + std::to_string(records[i].tiempoSegundos) + " seg" +
                                    "  |  Partida #" + std::to_string(records[i].idPartida) +
                                    "  |  Vida " + std::to_string(records[i].vidaRestante) +
                                    "/" + std::to_string(VIDA_MAXIMA);
-                sf::Color colorFila = sf::Color(220, 232, 245);
-                if (i == 0) {
-                    colorFila = sf::Color(125, 255, 180); //primer lugar en verde
-                }
-                dibujarTexto(fila, 15, 730.f, 240.f + static_cast<float>(i) * 38.f, colorFila);
+                dibujarTexto(fila, 15, 738.f, yFila + 11.f, colorTexto);
             }
         }
 
-        //barra para inicio
-        dibujarPanel(75.f, 608.f, 1130.f, 54.f, sf::Color(18, 58, 48), sf::Color(60, 235, 160));
-        dibujarTexto("[ENTER] o [ESPACIO] Iniciar partida   |   [H] Ver ayuda   |   [ESC] Salir",
-                     17, 230.f, 623.f, sf::Color(130, 255, 190));
+        dibujarTexto("Estructuras de Datos II y Programacion II  |  C++17 + SFML 3",
+                     13, 95.f, 678.f, sf::Color(175, 200, 225));
     }
 
     //pantalla de partida en curso, falta Mapa, Entidades y HUD
@@ -259,7 +437,7 @@ private:
             titulo = "EVACUACION COMPLETADA - VICTORIA";
         }
 
-        dibujarPanel(60.f, 45.f, 1160.f, 630.f, sf::Color(16, 22, 34), colorBorde);
+        dibujarPanel(60.f, 45.f, 1160.f, 630.f, sf::Color(16, 22, 34, 230), colorBorde);
         dibujarTexto(titulo, 26, 110.f, 80.f, colorBorde);
         dibujarTexto(juego.mensaje(), 16, 110.f, 130.f, sf::Color(230, 235, 245));
 
@@ -270,16 +448,33 @@ private:
             limite = 8;
         }
         for (std::size_t i = 0; i < limite; i++) {
-            std::string fila = "#" + std::to_string(i + 1) +
-                               "   " + std::to_string(records[i].tiempoSegundos) + " seg" +
-                               "  |  Partida #" + std::to_string(records[i].idPartida) +
-                               "  |  Vida " + std::to_string(records[i].vidaRestante) +
-                               "/" + std::to_string(VIDA_MAXIMA);
-            dibujarTexto(fila, 15, 110.f, 245.f + static_cast<float>(i) * 34.f, sf::Color(225, 235, 245));
+        float yFila = 228.f + static_cast<float>(i) * 56.f;
+        sf::Color bordeFila = sf::Color(55, 95, 145);
+        sf::Color colorTexto = sf::Color(225, 235, 245);
+        if (i == 0) {
+            bordeFila = sf::Color(255, 210, 75);
+            colorTexto = sf::Color(255, 230, 120);
+        }else if (i == 1) {
+            bordeFila = sf::Color(190, 205, 220);
+        }else if (i == 2) {
+            bordeFila = sf::Color(215, 145, 90);
+        }
+        dibujarPanel(730.f, yFila, 450.f, 46.f, sf::Color(22, 34, 54, 235), bordeFila);
+
+        std::string fila = "#" + std::to_string(i + 1) +
+                        "   " + std::to_string(records[i].tiempoSegundos) + " seg" +
+                        "  |  Partida #" + std::to_string(records[i].idPartida) +
+                        "  |  Vida " + std::to_string(records[i].vidaRestante) +
+                        "/" + std::to_string(VIDA_MAXIMA);
+        dibujarTexto(fila, 15, 748.f, yFila + 12.f, colorTexto);
         }
 
-        dibujarTexto("[R] o [ENTER] Nueva partida   |   [H] Ayuda   |   [ESC] Menu",
-                     16, 110.f, 610.f, sf::Color(240, 245, 255));
+        dibujarBoton(btnFinReiniciar, "NUEVA PARTIDA [R]", sf::Color(20, 88, 68, 235), sf::Color(30, 125, 95, 245),
+        sf::Color(70, 240, 175), sf::Color(235, 255, 245));
+        dibujarBoton(btnFinAyuda, "VER AYUDA [H]", sf::Color(24, 58, 96, 235), sf::Color(36, 86, 140, 245),
+        sf::Color(80, 210, 255), sf::Color(230, 245, 255));
+        dibujarBoton(btnFinMenu, "VOLVER AL MENU [ESC]", sf::Color(48, 58, 82, 235), sf::Color(70, 85, 118, 245),
+        sf::Color(160, 185, 220), sf::Color(235, 242, 255));
     }
 
     void dibujarAyuda() {
@@ -296,6 +491,8 @@ private:
             titulo += "  [PARTIDA EN PAUSA]";
         }
         dibujarTexto(titulo, 18, 175.f, 75.f, sf::Color(125, 235, 255));
+        dibujarBoton(btnAyudaCerrar, "CERRAR [X]", sf::Color(92, 30, 40, 235), sf::Color(135, 42, 55, 245),
+        sf::Color(240, 100, 110), sf::Color(255, 235, 238));
 
         const std::vector<std::string>& lineas = juego.lineasAyuda();
         if (lineas.empty()) {
@@ -312,8 +509,8 @@ private:
 
             float y = 125.f;
             for (std::size_t i = inicio; i < fin; i++) {
-                dibujarTexto(lineas[i], 14, 175.f, y, sf::Color(220, 232, 245));
-                y += 20.f;
+                dibujarTexto(lineas[i], 16, 175.f, y, sf::Color(220, 232, 245));
+                y += 26.f;
             }
         }
 
@@ -327,11 +524,12 @@ public:
         ventana.setFramerateLimit(60);
 
         //carga fuente del proyecto si no existe, usa fuentes de windows como respaldo
-        if (!fuente.openFromFile("assets/fuentes/DejaVuSans.ttf")) {
+        if (!fuente.openFromFile("C:/Windows/Fonts/segoeui.ttf")) {
             if (!fuente.openFromFile("C:/Windows/Fonts/consola.ttf")) {
                 (void)fuente.openFromFile("C:/Windows/Fonts/arial.ttf");
             }
         }
+        tieneFondoMenu = texturaFondoMenu.loadFromFile("assets/imagenes/fondo_menu.jpg");
     }
 
     void ejecutar() {//loop principal
