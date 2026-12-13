@@ -177,3 +177,44 @@ const std::vector<PuertaH>& lab::obtenerPuertas() const{
 const std::vector<pasillo>& lab::obtenerPasillos() const{
     return pasillos;
 }
+
+bool lab::jugador(float x, float y, float radio) const{
+    if(!transitable(x, y)){
+        return false;
+    }
+    if(!transitable(x-radio, y)) return false;
+    if(!transitable(x+radio, y)) return false;
+    if(!transitable(x, y-radio)) return false;
+    if(!transitable(x, y+radio)) return false;
+
+    if(!transitable(x-radio, y-radio)) return false;
+    if(!transitable(x+radio, y-radio)) return false;
+    if(!transitable(x-radio, y+radio)) return false;
+    if(!transitable(x+radio, y+radio)) return false;
+
+    return true;
+}
+
+std::vector<int> lab::BFS(int inicio){
+    return grafo.BFS(inicio);
+}
+std::vector<int> lab::BFSruta(int inicio, int destino){
+    return grafo.BFSruta(inicio, destino);
+}
+int lab::BFSdistancia(int inicio, int destino){
+    return grafo.BFSDistancia(inicio, destino);
+}
+
+std::vector<bool> lab::DFSalcanzable(int inicio){
+    return grafo.DFSAlcanzables(inicio);
+}
+std::vector<int> lab::DFSorden(int inicio){
+    return grafo.DFSOrden(inicio);
+}
+
+std::vector<float> lab::Dijkstra(int inicio){
+    return grafo.Dijkstra(inicio);
+}
+std::vector<int> lab::Dijkstraruta(int inicio, int destino){
+    return grafo.DijkstraRuta(inicio, destino);
+}

@@ -48,6 +48,18 @@ class lab{
     const std::vector<Habitacion>& obtenerHabitaciones() const;
     const std::vector<PuertaH>& obtenerPuertas() const;
     const std::vector<pasillo>& obtenerPasillos() const;
+    bool jugador(float x, float y, float radio) const;
+
+    //algoritmos de busqueda
+    std::vector<int> BFS(int inicio);
+    std::vector<int> BFSruta(int inicio, int destino);
+    int BFSdistancia(int inicio, int destino);
+
+    std::vector<bool> DFSalcanzable(int inicio);
+    std::vector<int> DFSorden(int inicio);
+
+    std::vector<float> Dijkstra(int inicio);
+    std::vector<int> Dijkstraruta(int inicio, int destino);
 };
 
 #endif
