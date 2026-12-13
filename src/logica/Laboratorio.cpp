@@ -158,3 +158,13 @@ int lab::puertaCercana(float x, float y) const{
     }
     return puertaMC;
 }
+
+const std::vector<Habitacion>& lab::obtenerHabitaciones() const{
+    return hab;
+}
+const std::vector<PuertaH>& lab::obtenerPuertas() const{
+    return puertas;
+}
+const std::vector<pasillo>& lab::obtenerPasillos() const{
+    return pasillos;
+}

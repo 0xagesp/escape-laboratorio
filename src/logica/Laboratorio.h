@@ -46,6 +46,9 @@ class lab{
     int zona(float x, float y) const;
     bool transitable(float x, float y) const;
     int puertaCercana(float x, float y) const;
+    const std::vector<Habitacion>& obtenerHabitaciones() const;
+    const std::vector<PuertaH>& obtenerPuertas() const;
+    const std::vector<pasillo>& obtenerPasillos() const;
 };
 
 #endif
