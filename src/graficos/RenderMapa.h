@@ -5,9 +5,8 @@
 
 class RenderMapa{
     private:
-    sf::RectangleShape formaHabitacion;
-    sf::RectangleShape formaPasillo;
-    sf::RectangleShape formaPuerta;
+    sf::Texture texturaMapa;
+    std::optional<sf::Sprite> spriteMapa;
 
     public:
     RenderMapa();
