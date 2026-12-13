@@ -42,6 +42,7 @@ class lab{
     void construirGrafo();
     void mostrarGrafo();
     bool abrirPuerta(int ID, TipoAcceso accesoDisponible);
+    int zona(float x, float y) const;
 };
 
 #endif

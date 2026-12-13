@@ -118,3 +118,12 @@ bool lab::abrirPuerta(int ID, TipoAcceso accesoDisponible){
     }
     return false;
 }
+
+int lab::zona(float x, float y) const{
+    for(const Habitacion& habitacion: hab){
+        if(habitacion.rectangulo.contienePunto(x, y)){
+            return habitacion.id;
+        }
+    }
+    return SIN_ZONA;
+}
