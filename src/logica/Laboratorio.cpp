@@ -82,21 +82,19 @@ void lab::mostrarpasillos(){
 
 void lab::construirGrafo(){
     grafo.limpiar();
-    for(int i=0; i<puertas.size(); i++){
-        int origen=puertas[i].HabA;
-        int destino=puertas[i].HabB;
-
-        float x1=hab[origen].rectangulo.centroX();
-        float y1=hab[origen].rectangulo.centroY();
-
-        float x2=hab[destino].rectangulo.centroX();
-        float y2=hab[destino].rectangulo.centroY();
-
-        float diferenciaX=x2-x1;
-        float diferenciaY=y2-y1;
-        float distancia=sqrt(diferenciaX*diferenciaX+diferenciaY*diferenciaY);
-        
-        grafo.Arista(origen, destino, distancia);
+    for(const PuertaH puerta: puertas){
+        if(puerta.abierta){
+            int origen=puerta.HabA;
+            int destino=puerta.HabB;
+            float x1=hab[origen].rectangulo.centroX();
+            float y1=hab[origen].rectangulo.centroY();
+            float x2=hab[destino].rectangulo.centroX();
+            float y2=hab[destino].rectangulo.centroY();
+            float dx=x2-x1;
+            float dy=y2-y1;
+            float distancia=sqrt(dx*dx+dy*dy);
+            grafo.Arista(origen, destino, distancia);
+        }
     }
 }
 
