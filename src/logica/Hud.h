@@ -6,6 +6,7 @@
 #include "Tipos.h"
 #include <SFML/Graphics.hpp>
 #include "PanelSistemas.h"
+#include <vector>
 using namespace std;
 class Hud{
     private:
@@ -23,6 +24,7 @@ class Hud{
     bool protocoloListo;
     string alerta;
     string estadoJugador;
+    vector<int> rutaDijkstra;
     public:
     Hud();
     void actualizar(const Jugador& jugador, float tiempoRestante);
@@ -36,4 +38,5 @@ class Hud{
     string obtenerObjetivo()const;
     void actualizarObjetivos(const PanelSistemas& sistemas);
     void establecerAlerta(string nuevaAlerta);
+    void actualizarRutaDijkstra(const vector<int>& ruta);
 };

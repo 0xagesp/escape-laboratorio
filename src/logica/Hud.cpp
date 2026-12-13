@@ -16,7 +16,7 @@ Hud::Hud(){
     estadoJugador="Normal";
 }
 void Hud::actualizar(const Jugador& jugador,float tiempoRestante){
-    zonaActual=jugador.obtenerZona();
+    actualizarJugador(jugador);
     tiempo=tiempoRestante;
 }
 void Hud::establecerObjetivo(std::string nuevoObjetivo){
@@ -101,6 +101,22 @@ void Hud::dibujar(sf::RenderWindow& ventana,sf::Font& fuente){
     texto.setString("WASD: Moverse");
     texto.setPosition({940.f,675.f});
     ventana.draw(texto);
+    string textoRuta="RUTA: ";
+    if(rutaDijkstra.empty()){
+        textoRuta+="Sin calcular";
+    }
+    else{
+        for(int i=0;i<rutaDijkstra.size();i++){
+            if(i>0){
+                textoRuta+=" -> ";
+            }
+            textoRuta+=to_string(rutaDijkstra[i]);
+        }
+    }
+    texto.setFillColor(sf::Color::Cyan);
+    texto.setString(textoRuta);
+    texto.setPosition({940.f,240.f});
+    ventana.draw(texto);
 }
 void Hud::actualizarInventario(const Inventario& inventario){
     tarjetaAzul=inventario.obtenerCantidad(TipoAcceso::TARJETA_AZUL);
@@ -130,4 +146,7 @@ void Hud::actualizarObjetivos(const PanelSistemas& sistemas){
 }
 void Hud::establecerAlerta(string nuevaAlerta){
     alerta=nuevaAlerta;
+}
+void Hud::actualizarRutaDijkstra(const vector<int>& ruta){
+    rutaDijkstra=ruta;
 }
