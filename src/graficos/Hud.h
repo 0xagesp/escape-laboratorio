@@ -1,13 +1,13 @@
 #pragma once
 #include <string>
-#include "Jugador.h"
-#include "Inventario.h"
+#include "../logica/Jugador.h"
+#include "../logica/Inventario.h"
 #include <iostream>
-#include "Tipos.h"
+#include "../logica/Tipos.h"
 #include <SFML/Graphics.hpp>
-#include "PanelSistemas.h"
+#include "../logica/PanelSistemas.h"
 #include <vector>
-using namespace std;
+
 class Hud{
     private:
     int vidas;
