@@ -20,14 +20,14 @@ Cuentas con 180s y 3 vidas para lograrlo
 
 
 -Controles-
--**[W/A/S/D]** o **[FLECHAS]** : Movimiento del personaje
--**[E]** : Recoger
--**[F]** : Abrir o Reparar
--**[M]** : Curarse
--**[Q]** : Pulso Electromagnetico
--**[H]** : Abrir/Cerrar Ayuda
--**[R]** : Reiniciar la partida
--**[ESC]** : Volver al menu/ salir del juego
+- **[W/A/S/D]** o **[FLECHAS]** : Movimiento del personaje
+- **[E]** : Recoger
+- **[F]** : Abrir o Reparar
+- **[M]** : Curarse
+- **[Q]** : Pulso Electromagnetico
+- **[H]** : Abrir/Cerrar Ayuda
+- **[R]** : Reiniciar la partida
+- **[ESC]** : Volver al menu/ salir del juego
 
 ## Compilacion y ejecucion
 
