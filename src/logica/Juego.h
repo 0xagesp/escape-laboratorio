@@ -599,8 +599,8 @@ class Juego {
         tiempoPartida = 0.0f;//resetea el tiempo 
         estadoActual = EstadoJuego::JUGANDO;//cambia el estado
         ayudaAbierta = false;//cierra la ayuda
-        kitsMedicos = 1;
-        cargasEmp = 2;
+        kitsMedicos = 2;
+        cargasEmp = 3;
         tiempoOndaEmp = 0.0f;
         enfriamientoCamara = 0.0f;
         enfriamientoAvistamiento = 0.0f;
@@ -636,9 +636,9 @@ class Juego {
 
         robots.clear();
         robots.reserve(3);
-        robots.push_back(Robot(1, 304.f, 272.f, {3, 4, 7, 3, 1}));
+        robots.push_back(Robot(1, 304.f, 96.f, {3, 4, 7, 3, 1}));
         robots.push_back(Robot(2, 304.f, 448.f, {5, 6, 7, 4}));
-        robots.push_back(Robot(3, 688.f, 448.f, {7, 4, 3, 1, 4, 6}));
+        robots.push_back(Robot(3, 688.f, 448.f, {7, 4, 7, 6}));
         for (std::size_t i = 0; i < robots.size(); i++) {
             seguridad.inRobot(&robots[i]);
         }

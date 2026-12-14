@@ -9,7 +9,7 @@ const float TIEMPO_LIMITE = 180.0f; //tiempo para escapar
 //velocidades por segundo(se multiplican por deltaTime)
 const float VELOCIDAD_JUGADOR = 150.0f;
 const float VELOCIDAD_ROBOT_PATRULLA = 85.0f;
-const float VELOCIDAD_ROBOT_PERSECUCION = 120.0f;
+const float VELOCIDAD_ROBOT_PERSECUCION = 105.0f;
 
 //radios de colision e interaccion 
 const float RADIO_JUGADOR = 11.0f;
