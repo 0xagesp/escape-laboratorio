@@ -3,7 +3,7 @@
 void ObjetosEnZonas::agregarObjeto(const Objeto& objeto){
     objetos.push_back(objeto);
 }
-void ObjetosEnZonas::recogerCercanos(Jugador& jugador){
+string ObjetosEnZonas::recogerCercanos(Jugador& jugador){
     for(int i=0;i<objetos.size();i++){
         if(!objetos[i].yarecogido()&&jugador.obtenerZona()==objetos[i].obtenerZona()){
             float dx=jugador.obtenerX()-objetos[i].obtenerX();
@@ -16,3 +16,6 @@ void ObjetosEnZonas::recogerCercanos(Jugador& jugador){
         }
     }
 }
+const std::vector<Objeto>& ObjetosEnZonas::obtenerObjetos() const{
+        return objetos;
+    }

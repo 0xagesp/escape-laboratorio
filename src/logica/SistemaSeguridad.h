@@ -17,6 +17,7 @@ class SisSeg{ //CLASE DE SISTEMA SEGURIDAD
         std::vector<Robot*> robots; //Vector copia de Robots: Guarda la informacion de los Robots en Uso
         const lab* mapa = nullptr; //Clase Copia de Lab: guarda informacion del mapa sin alterarla
         float rEMP = DISTANCIA_INTERACCION;
+        std::string ultimaAlerta = "Sin alertas";
         int priorMax = 1;
         
         float dEucl(float xa, float ya, float xb, float yb) const; //Distancia Euclediana:
@@ -40,6 +41,8 @@ class SisSeg{ //CLASE DE SISTEMA SEGURIDAD
         int stunRobot(float pX, float pY);
         bool alStandby()const;
         void cleanAl();
+        void limpiarRobots();
+        std::string ultimaAlertaTexto() const;
 
 };
 

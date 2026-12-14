@@ -1,4 +1,6 @@
 #include "Hud.h"
+using namespace std;
+
 Hud::Hud(){
     vidas=VIDA_MAXIMA;
     tiempo=TIEMPO_LIMITE;

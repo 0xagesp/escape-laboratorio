@@ -1,4 +1,5 @@
 #include "RenderMapa.h"
+#include <iostream>
 
 RenderMapa::RenderMapa(){
     if(!texturaMapa.loadFromFile("Assets/escape-de-laboratorio.png")){

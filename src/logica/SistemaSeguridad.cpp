@@ -44,14 +44,14 @@ void SisSeg::inRobot(Robot *r){ robots.push_back(r); } //Insertar al robot en el
 
 void SisSeg::setMap(const lab *mP){ mapa = mP; } //Asignar la copia del mapa
 
-void SisSeg::report(const Alerta &alerta){ heap.insert(alerta); } //Reportar una alerta (Agregarla al heap)
+void SisSeg::report(const Alerta &alerta){ heap.insert(alerta); ultimaAlerta=alerta.motivo; } //Reportar una alerta (Agregarla al heap)
 
 void SisSeg::reportP(float x, float y, float t){ //Insertar el avistamiento del 
     //Jugador como Alerta de Maxima Prioridad
     int z = SIN_ZONA;
     if(mapa != nullptr) z = mapa->zona(x, y);
 
-    Alerta a(1, t, z, "Jugador ha sido descubierto..."); heap.insert(a);
+    Alerta a(1, t, z, "Jugador ha sido descubierto..."); heap.insert(a); ultimaAlerta= a.motivo;
 }
 
 
@@ -132,5 +132,12 @@ bool SisSeg::alStandby() const{
 }
 void SisSeg::cleanAl(){ //Elimina todas las Alertas
     heap.clean();
+    ultimaAlerta = "Sin alertas";
+}
+void SisSeg::limpiarRobots(){
+    robots.clear();
+}
+std::string SisSeg::ultimaAlertaTexto()const{
+    return ultimaAlerta;
 }
 

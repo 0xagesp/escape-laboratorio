@@ -9,6 +9,8 @@ class ObjetosEnZonas{
     private:
     vector<Objeto> objetos;
     public:
+    void limpiar();
     void agregarObjeto(const Objeto& objeto);
-    void recogerCercanos(Jugador& jugador);
+    string recogerCercanos(Jugador& jugador);
+    const vector<Objeto>& obtenerObjetos() const;
 };

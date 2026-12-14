@@ -2,6 +2,7 @@
 #define RENDERMAPA_H
 #include <SFML/Graphics.hpp>
 #include "../logica/Laboratorio.h"
+#include <optional>
 
 class RenderMapa{
     private:

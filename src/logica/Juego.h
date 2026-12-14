@@ -4,8 +4,15 @@
 #include <vector> //para regresar la lista orden
 #include <filesystem> // para crear la carpeta datos/ automaticamente
 #include <fstream> //std::ifstream para leer y std::ofstream para escribir
+#include <cmath>
 
 #include "Tipos.h" //enlaza con las constantes bases del juego
+#include "Laboratorio.h"
+#include "Jugador.h"
+#include "ObjetosEnZonas.h"
+#include "PanelSistemas.h"
+#include "Robot.h"
+#include "SistemaSeguridad.h"
 
 struct Record {
     int tiempoSegundos = 0; //
@@ -312,6 +319,190 @@ class Juego {
     //una sola vez al arrancar para no leer el disco 60 veces por segundo
     bool ayudaAbierta = false;//inidca si el ayuda esta abierto y pausa el juego
 
+    //modulos integrados de los 4 integrantes
+    lab mapa;
+    Jugador jugador{112.0f, 96.0f, 0};
+    ObjetosEnZonas objetosZona;
+    PanelSistemas sistemas;
+    std::vector<Robot> robots;
+    SisSeg seguridad;
+
+    // consumibles y temporizadores auxiliares
+    int kitsMedicos = 1;
+    int cargasEmp = 2;
+    float tiempoOndaEmp = 0.0f;
+    float enfriamientoCamara = 0.0f;
+    float enfriamientoAvistamiento = 0.0f;
+    std::vector<int> rutaSugerida;
+    std::string objetivoActual = "Repara los 3 sistemas";
+    int zonasAlcanzables = 0;
+
+    std::string nombreAcceso(TipoAcceso tipo) const {
+        if (tipo == TipoAcceso::TARJETA_AZUL) return "Tarjeta Azul";
+        if (tipo == TipoAcceso::TARJETA_ROJA) return "Tarjeta Roja";
+        if (tipo == TipoAcceso::HERRAMIENTA) return "Herramienta";
+        if (tipo == TipoAcceso::ENERGIA) return "Celda de Energia";
+        if (tipo == TipoAcceso::SALIDA) return "Protocolo de Salida";
+        return "Libre";
+    }
+
+    bool centroHabitacion(int idZona, float& cx, float& cy) const {
+        const std::vector<Habitacion>& habs = mapa.obtenerHabitaciones();
+        for (std::size_t i = 0; i < habs.size(); i++) {
+            if (habs[i].id == idZona) {
+                cx = habs[i].rectangulo.centroX();
+                cy = habs[i].rectangulo.centroY();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //guia para el robot entre dos habitaciones
+    void dirigirRobotAHabitacion(Robot& r, int zonaActual, int zonaDestino) {
+        if (zonaActual == 4 && zonaDestino == 7) {
+            if (r.obtenerX() < 582.0f) {
+                r.establecerMeta(592.0f, 272.0f, 7);
+                return;
+            }
+            if (r.obtenerY() < 438.0f) {
+                r.establecerMeta(592.0f, 448.0f, 7);
+                return;
+            }
+        }
+        if (zonaActual == 7 && zonaDestino == 4) {
+            if (r.obtenerX() > 602.0f) {
+                r.establecerMeta(592.0f, 448.0f, 4);
+                return;
+            }
+            if (r.obtenerY() > 282.0f) {
+                r.establecerMeta(592.0f, 272.0f, 4);
+                return;
+            }
+        }
+        float cx = 0.0f;
+        float cy = 0.0f;
+        if (centroHabitacion(zonaDestino, cx, cy)) {
+            r.establecerMeta(cx, cy, zonaDestino);
+        }
+    }
+
+    // calcula ruta Dijkstra hacia el siguiente objetivo y cuenta zonas alcanzables con DFS
+    void actualizarObjetivoYRuta() {
+        int zJug = jugador.obtenerZona();
+        if (zJug < 0 || zJug >= NUM_ZONAS) {
+            zJug = 0;
+        }
+
+        // uso real de DFS para saber cuantas zonas estan abiertas desde aqui
+        std::vector<bool> alc = mapa.DFSalcanzable(zJug);
+        zonasAlcanzables = 0;
+        for (std::size_t i = 0; i < alc.size(); i++) {
+            if (alc[i]) {
+                zonasAlcanzables++;
+            }
+        }
+
+        int metaZona = 4;
+        if (!sistemas.servidoresReparados()) {
+            metaZona = 4;
+            objetivoActual = "Repara Servidores (Z4) [F]";
+        } else if (!sistemas.ventilacionReparada()) {
+            metaZona = 5;
+            objetivoActual = "Repara Ventilacion (Z5) [F]";
+        } else if (!sistemas.generadorRepearado()) {
+            if (alc[8]) {
+                metaZona = 8;
+                objetivoActual = "Repara Generador (Z8) [F]";
+            } else if (jugador.obtenerInventario().tiene(TipoAcceso::TARJETA_AZUL)) {
+                metaZona = 7;
+                objetivoActual = "Abre puerta Z7->Z8 con [F]";
+            } else {
+                metaZona = 1;
+                objetivoActual = "Busca Tarjeta Azul (Z1/Z2)";
+            }
+        } else if (!sistemas.protocoloActivado()) {
+            if (jugador.obtenerInventario().tiene(TipoAcceso::SALIDA)) {
+                metaZona = 7;
+                objetivoActual = "Activa Protocolo en Z7 [F]";
+            } else if (alc[2]) {
+                metaZona = 2;
+                objetivoActual = "Toma Codigo en Lab 2 (Z2)";
+            } else {
+                metaZona = 1;
+                objetivoActual = "Abre Lab 2 (Tarjeta Azul)";
+            }
+        } else {
+            metaZona = 9;
+            objetivoActual = "Escapa al Hangar (Z9)!";
+        }
+
+        rutaSugerida = mapa.Dijkstraruta(zJug, metaZona);
+    }
+
+    // mueve cada robot por BFS (patrulla/alerta) o persecucion directa si esta en tu mismo cuarto
+    void actualizarNavegacionRobots() {
+        int zJug = jugador.obtenerZona();
+        float jx = jugador.obtenerX();
+        float jy = jugador.obtenerY();
+
+        for (std::size_t i = 0; i < robots.size(); i++) {
+            Robot& r = robots[i];
+            int zDetectada = mapa.zona(r.obtenerX(), r.obtenerY());
+            if (zDetectada != SIN_ZONA) {
+                r.establecerZona(zDetectada);
+            }
+
+            if (!r.estaActivo()) {
+                continue;
+            }
+
+            // si el jugador salio de Criogenia (Z0) y esta en el mismo cuarto o muy cerca, persigue directo
+            if (zJug > 0) {
+                float dx = jx - r.obtenerX();
+                float dy = jy - r.obtenerY();
+                float dist = std::sqrt(dx * dx + dy * dy);
+                if (r.obtenerZona() == zJug || dist < 120.0f) {
+                    if (enfriamientoAvistamiento <= 0.0f) {
+                        seguridad.reportP(jx, jy, tiempoPartida);
+                        enfriamientoAvistamiento = 2.0f;
+                    }
+                    r.perseguir(zJug);
+                    if (r.obtenerZona() == zJug) {
+                        r.establecerMeta(jx, jy, zJug);
+                        continue;
+                    }
+                }
+            }
+
+            if (r.obtenerEstado() == EstadoRobot::PERSECUCION) {
+                int zObj = r.obtenerZonaObjetivo();
+                if (zObj <= 0) {
+                    r.volverAPatrullar();
+                } else if (r.llegoAMeta()) {
+                    if (r.obtenerZona() == zObj) {
+                        r.volverAPatrullar();
+                    } else {
+                        std::vector<int> ruta = mapa.BFSruta(r.obtenerZona(), zObj);
+                        if (ruta.size() >= 2 && ruta[1] != 0) {
+                            dirigirRobotAHabitacion(r, r.obtenerZona(), ruta[1]);
+                        } else {
+                            r.volverAPatrullar();
+                        }
+                    }
+                }
+            } else if (r.obtenerEstado() == EstadoRobot::PATRULLA) {
+                if (r.llegoAMeta()) {
+                    int prox = r.siguienteZonaAPatrullar();
+                    std::vector<int> ruta = mapa.BFSruta(r.obtenerZona(), prox);
+                    if (ruta.size() >= 2 && ruta[1] != 0) {
+                        dirigirRobotAHabitacion(r, r.obtenerZona(), ruta[1]);
+                    }
+                }
+            }
+        }
+    }
+
     void inicializarBase(){
         //1- carga las lineas del archivo de texto assets/ayuda.txt
         textoAyuda = GestorArchivos::cargarAyuda(rutaArchivoAyuda);
@@ -357,6 +548,48 @@ class Juego {
         tiempoPartida = 0.0f;//resetea el tiempo 
         estadoActual = EstadoJuego::JUGANDO;//cambia el estado
         ayudaAbierta = false;//cierra la ayuda
+        kitsMedicos = 1;
+        cargasEmp = 2;
+        tiempoOndaEmp = 0.0f;
+        enfriamientoCamara = 0.0f;
+        enfriamientoAvistamiento = 0.0f;
+
+        mapa.cargarmapa();
+        mapa.construirGrafo();
+
+        float inicioX = 112.0f;
+        float inicioY = 96.0f;
+        centroHabitacion(0, inicioX, inicioY);
+        jugador = Jugador(inicioX, inicioY, 0);
+
+        sistemas = PanelSistemas();
+
+        //coloca objetos clave y consumibles dentro de las habitaciones de Oscar
+        objetosZona.limpiar();
+        objetosZona.agregarObjeto(Objeto(304.f, 96.f, 1, "Tarjeta Azul", TipoAcceso::TARJETA_AZUL));
+        objetosZona.agregarObjeto(Objeto(456.f, 82.f, 2, "Tarjeta Azul", TipoAcceso::TARJETA_AZUL));
+        objetosZona.agregarObjeto(Objeto(536.f, 82.f, 2, "Tarjeta Roja", TipoAcceso::TARJETA_ROJA));
+        objetosZona.agregarObjeto(Objeto(496.f, 118.f, 2, "Codigo de Salida", TipoAcceso::SALIDA));
+        objetosZona.agregarObjeto(Objeto(268.f, 272.f, 3, "Herramienta", TipoAcceso::HERRAMIENTA));
+        objetosZona.agregarObjeto(Objeto(340.f, 272.f, 3, "Kit Medico", TipoAcceso::LIBRE));
+        objetosZona.agregarObjeto(Objeto(460.f, 448.f, 6, "Celda de Energia", TipoAcceso::ENERGIA));
+        objetosZona.agregarObjeto(Objeto(532.f, 448.f, 6, "Carga EMP", TipoAcceso::LIBRE));
+
+        //crea los 3 robots con rutas en cola FIFO y los conecta al SisSeg (Min-Heap)
+        seguridad.cleanAl();
+        seguridad.limpiarRobots();
+        seguridad.setMap(&mapa);
+
+        robots.clear();
+        robots.reserve(3);
+        robots.push_back(Robot(1, 304.f, 272.f, {3, 4, 1}));
+        robots.push_back(Robot(2, 304.f, 448.f, {5, 6, 7}));
+        robots.push_back(Robot(3, 688.f, 448.f, {7, 4, 6}));
+        for (std::size_t i = 0; i < robots.size(); i++) {
+            seguridad.inRobot(&robots[i]);
+        }
+
+        actualizarObjetivoYRuta();
         ultimoMensaje = "Partida iniciada. Escapa antes de que agote el tiempo.";
         //faltaria que al integrar ramas, aqui se reinicia mapa, jugador, sistemas y robot
     }
@@ -370,8 +603,6 @@ class Juego {
 
     //se llama cada fotograma, si la ayuda esta abierta pausa el juego
     void actualizar(float dt, float dirX, float dirY){
-        (void)dirX; //temporales hasta conectar moviminetos del jugador
-        (void)dirY;
 
         if(estadoActual != EstadoJuego::JUGANDO || ayudaAbierta || dt <= 0.0f){
             return; // //si estas en menu, en fin de partida o se abrio la ayuda, se logra una pausa sin congelar la pantalla
@@ -381,12 +612,225 @@ class Juego {
         //al suma cada parte sube exactamente a 1 por lo que no importa si corre a 60 o 30 fps
         //como solo suma cuando estadoActual == jugando y ayudaabierta false, es un cronometo en tiempo real
         //que se pausa automaticamente
+        if (tiempoOndaEmp > 0.0f) {
+            tiempoOndaEmp -= dt;
+            if (tiempoOndaEmp < 0.0f) {
+                tiempoOndaEmp = 0.0f;
+            }
+        }
+        if (enfriamientoCamara > 0.0f) {
+            enfriamientoCamara -= dt;
+        }
+        if (enfriamientoAvistamiento > 0.0f) {
+            enfriamientoAvistamiento -= dt;
+        }
 
+        //movimietno del jugador con colision separada en X e Y
+         if (dirX != 0.0f || dirY != 0.0f) {
+            float largo = std::sqrt(dirX * dirX + dirY * dirY);
+            float ndx = dirX / largo;
+            float ndy = dirY / largo;
+            float viejoX = jugador.obtenerX();
+            float viejoY = jugador.obtenerY();
+            float nuevoX = viejoX + ndx * VELOCIDAD_JUGADOR * dt;
+            float nuevoY = viejoY + ndy * VELOCIDAD_JUGADOR * dt;
+
+            float finalX = viejoX;
+            float finalY = viejoY;
+            if (mapa.jugadorMovimiento(nuevoX, viejoY, jugador.obtenerRadio())) {
+                finalX = nuevoX;
+            }
+            if (mapa.jugadorMovimiento(finalX, nuevoY, jugador.obtenerRadio())) {
+                finalY = nuevoY;
+            }
+            jugador.establecerPosicion(finalX, finalY);
+
+            int nuevaZona = mapa.zona(finalX, finalY);
+            if (nuevaZona != SIN_ZONA) {
+                jugador.establecerZona(nuevaZona);
+            }
+        }
+        jugador.act(dt);
+
+        //camaras de seguridad para lanzar alertas
+        int zJug = jugador.obtenerZona();
+        const std::vector<Habitacion>& habs = mapa.obtenerHabitaciones();
+        if (zJug >= 0 && zJug < static_cast<int>(habs.size())) {
+            if (habs[static_cast<std::size_t>(zJug)].tieneCamara && enfriamientoCamara <= 0.0f) {
+                seguridad.report(Alerta(1, tiempoPartida, zJug,
+                                        "Camara detecto intruso en Z" + std::to_string(zJug)));
+                enfriamientoCamara = 4.0f;
+            }
+        }
+
+        //actualizacion de alertas del Mini-Heap, mueve robots y asigna BFS
+        seguridad.actualizar(dt);
+        actualizarNavegacionRobots();
+
+        //colision robot con jugador
+        if (seguridad.rVsP(jugador) && !jugador.estaInvulnerable()) {
+            jugador.recibirDanio();
+            ultimoMensaje = "Un robot te impacto! Vidas restantes: " +
+                            std::to_string(jugador.obtenerVidas()) + "/" +
+                            std::to_string(VIDA_MAXIMA);
+            if (!jugador.estaVivo()) {
+                estadoActual = EstadoJuego::DERROTA;
+                ultimoMensaje = "DERROTA: Te quedaste sin vidas.";
+                return;
+            }
+        }    
+        
+
+        //condicion de victoria 
+        if (jugador.obtenerZona() == 9) {
+            registrarVictoria(jugador.obtenerVidas());
+            return;
+        }
+        
         //condicion de derrota por tiempo agotado
         if(tiempoPartida >= TIEMPO_LIMITE){
             estadoActual = EstadoJuego::DERROTA;
             ultimoMensaje = "DERROTA: Se agoto el tiempo limite.";
         }
+
+        actualizarObjetivoYRuta();
+    }
+
+    //recoger objetos
+    void accionRecoger() {
+        if (estadoActual != EstadoJuego::JUGANDO || ayudaAbierta) {
+            return;
+        }
+        std::string nombre = objetosZona.recogerCercanos(jugador);
+        if (nombre.empty()) {
+            ultimoMensaje = "No hay objetos cerca para recoger.";
+            return;
+        }
+        if (nombre == "Kit Medico") {
+            kitsMedicos++;
+        } else if (nombre == "Carga EMP") {
+            cargasEmp++;
+        }
+        seguridad.report(Alerta(5, tiempoPartida, jugador.obtenerZona(), "Objeto tomado: " + nombre));
+        ultimoMensaje = "Recogiste: " + nombre + ".";
+        actualizarObjetivoYRuta();
+    }
+
+
+    //abrir puertas o reparar activar
+     void accionInteractuar() {
+        if (estadoActual != EstadoJuego::JUGANDO || ayudaAbierta) {
+            return;
+        }
+        float jx = jugador.obtenerX();
+        float jy = jugador.obtenerY();
+
+        //revisa si hay una puerta cerrada cerca
+        int idPuerta = mapa.puertaCercana(jx, jy);
+        if (idPuerta != -1) {
+            const std::vector<PuertaH>& puertas = mapa.obtenerPuertas();
+            for (std::size_t i = 0; i < puertas.size(); i++) {
+                if (puertas[i].id == idPuerta && !puertas[i].abierta) {
+                    TipoAcceso req = puertas[i].acceso;
+                    if (req == TipoAcceso::SALIDA) {
+                        if (sistemas.protocoloActivado()) {
+                            mapa.abrirPuerta(idPuerta, TipoAcceso::SALIDA);
+                            ultimoMensaje = "Puerta al Hangar abierta! Corre a Zona 9!";
+                        } else {
+                            ultimoMensaje = "Bloqueada: repara los 3 sistemas y activa Protocolo en Z7.";
+                        }
+                        actualizarObjetivoYRuta();
+                        return;
+                    }
+                    if (jugador.obtenerInventario().tiene(req)) {
+                        jugador.usarObjeto(req);
+                        mapa.abrirPuerta(idPuerta, req);
+                        seguridad.report(Alerta(3, tiempoPartida, jugador.obtenerZona(),
+                                                "Puerta forzada en Z" + std::to_string(jugador.obtenerZona())));
+                        ultimoMensaje = "Puerta abierta con " + nombreAcceso(req) + "!";
+                    } else {
+                        ultimoMensaje = "Puerta cerrada: necesitas " + nombreAcceso(req) + ".";
+                    }
+                    actualizarObjetivoYRuta();
+                    return;
+                }
+            }
+        }
+
+        //si no habia puerta cerrada cerca, revisa la terminal de esta habitacion
+        int z = jugador.obtenerZona();
+        if (z == 4) {
+            if (sistemas.repararServidores()) {
+                seguridad.report(Alerta(3, tiempoPartida, 4, "Servidores reparados en Z4"));
+                ultimoMensaje = "Servidores reparados! (Z4)";
+            } else {
+                ultimoMensaje = "Los Servidores ya estan reparados.";
+            }
+        } else if (z == 5) {
+            if (sistemas.repararVentilacion()) {
+                seguridad.report(Alerta(3, tiempoPartida, 5, "Ventilacion reparada en Z5"));
+                ultimoMensaje = "Ventilacion reparada! (Z5)";
+            } else {
+                ultimoMensaje = "La Ventilacion ya esta reparada.";
+            }
+        } else if (z == 8) {
+            if (sistemas.repararGenerador()) {
+                seguridad.report(Alerta(3, tiempoPartida, 8, "Generador reparado en Z8"));
+                ultimoMensaje = "Generador reparado! (Z8)";
+            } else {
+                ultimoMensaje = "El Generador ya esta reparado.";
+            }
+        } else if (z == 7) {
+            bool tieneCodigo = jugador.obtenerInventario().tiene(TipoAcceso::SALIDA);
+            if (sistemas.activarProtocolo(tieneCodigo)) {
+                mapa.abrirPuerta(10, TipoAcceso::SALIDA);
+                seguridad.report(Alerta(2, tiempoPartida, 7, "Protocolo de evacuacion activado!"));
+                ultimoMensaje = "Protocolo activado! Puerta del Hangar (Z9) desbloqueada!";
+            } else if (sistemas.protocoloActivado()) {
+                ultimoMensaje = "El Protocolo ya esta activo. Ve al Hangar (Z9)!";
+            } else if (!sistemas.todosReparados()) {
+                ultimoMensaje = "Aun faltan sistemas por reparar (Z4, Z5 y Z8).";
+            } else {
+                ultimoMensaje = "Necesitas el Codigo de Salida (en Lab 2, Z2).";
+            }
+        } else {
+            ultimoMensaje = "No hay puerta cerrada ni terminal aqui.";
+        }
+        actualizarObjetivoYRuta();
+    }
+    
+    //usar kit medico
+    void accionCurar() {
+        if (estadoActual != EstadoJuego::JUGANDO || ayudaAbierta) {
+            return;
+        }
+        if (kitsMedicos <= 0) {
+            ultimoMensaje = "No tienes Kits Medicos disponibles.";
+            return;
+        }
+        if (jugador.obtenerVidas() >= VIDA_MAXIMA) {
+            ultimoMensaje = "Ya tienes la vida al maximo.";
+            return;
+        }
+        jugador.curar();
+        kitsMedicos--;
+        ultimoMensaje = "Kit Medico usado! Vidas: " + std::to_string(jugador.obtenerVidas()) +
+                        "/" + std::to_string(VIDA_MAXIMA);
+    }
+
+    //lanzar pulso electromagnetico
+    void accionEMP() {
+        if (estadoActual != EstadoJuego::JUGANDO || ayudaAbierta) {
+            return;
+        }
+        if (cargasEmp <= 0) {
+            ultimoMensaje = "No te quedan cargas de Pulso EMP.";
+            return;
+        }
+        cargasEmp--;
+        tiempoOndaEmp = 0.45f;
+        int aturdidos = seguridad.stunRobot(jugador.obtenerX(), jugador.obtenerY());
+        ultimoMensaje = "Pulso EMP activado! Robots aturdidos: " + std::to_string(aturdidos) + ".";
     }
 
     //insertar el tiempo ganador en el rankingAVL y lo guarda en records.dat
@@ -429,5 +873,18 @@ class Juego {
         return restante;
     }//calcula tiempo restante para nunca mostrar segundos negativos
     
+    //geters y seters para la capa grafica
+    const lab& obtenerMapa() const { return mapa; }
+    const Jugador& obtenerJugador() const { return jugador; }
+    const std::vector<Objeto>& obtenerObjetos() const { return objetosZona.obtenerObjetos(); }
+    const PanelSistemas& obtenerSistemas() const { return sistemas; }
+    const std::vector<Robot>& obtenerRobots() const { return robots; }
+    const std::vector<int>& obtenerRutaDijkstra() const { return rutaSugerida; }
+    const std::string& obtenerObjetivo() const { return objetivoActual; }
+    std::string obtenerUltimaAlerta() const { return seguridad.ultimaAlertaTexto(); }
+    int obtenerKitsMedicos() const { return kitsMedicos; }
+    int obtenerCargasEmp() const { return cargasEmp; }
+    float obtenerTiempoOndaEmp() const { return tiempoOndaEmp; }
+    int obtenerZonasAlcanzables() const { return zonasAlcanzables; }
     
 };

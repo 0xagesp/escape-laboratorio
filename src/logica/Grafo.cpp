@@ -179,7 +179,7 @@ std::vector<float> Grafo::Dijkstra(int inicio){
         float distanciaActual=pendientes.top().first;
         int actual=pendientes.top().second;
         pendientes.pop();
-        if(distanciaActual<distancias[actual])
+        if(distanciaActual>distancias[actual])
             continue;
 
         for(auto vecino: adyacencia[actual]){
