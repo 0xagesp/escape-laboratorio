@@ -336,6 +336,7 @@ class Juego {
     std::vector<int> rutaSugerida;
     std::string objetivoActual = "Repara los 3 sistemas";
     int zonasAlcanzables = 0;
+    int destinoPatrulla[3] = {SIN_ZONA, SIN_ZONA, SIN_ZONA};
 
     std::string nombreAcceso(TipoAcceso tipo) const {
         if (tipo == TipoAcceso::TARJETA_AZUL) return "Tarjeta Azul";
@@ -361,25 +362,69 @@ class Juego {
     //guia para el robot entre dos habitaciones
     void dirigirRobotAHabitacion(Robot& r, int zonaActual, int zonaDestino) {
         if (zonaActual == 4 && zonaDestino == 7) {
-            if (r.obtenerX() < 582.0f) {
-                r.establecerMeta(592.0f, 272.0f, 7);
+            if (r.obtenerX() < 584.0f) {
+                if (std::fabs(r.obtenerY() - 272.0f) > 8.0f) {
+                    r.establecerMeta(r.obtenerX(), 272.0f, 7);
+                } else {
+                    r.establecerMeta(592.0f, 272.0f, 7);
+                }
                 return;
             }
-            if (r.obtenerY() < 438.0f) {
+            if (r.obtenerY() < 440.0f) {
                 r.establecerMeta(592.0f, 448.0f, 7);
                 return;
             }
+            r.establecerMeta(688.0f, 448.0f, 7);
+            return;
         }
         if (zonaActual == 7 && zonaDestino == 4) {
-            if (r.obtenerX() > 602.0f) {
-                r.establecerMeta(592.0f, 448.0f, 4);
+            if (r.obtenerX() > 600.0f) {
+                if (std::fabs(r.obtenerY() - 448.0f) > 8.0f) {
+                    r.establecerMeta(r.obtenerX(), 448.0f, 4);
+                } else {
+                    r.establecerMeta(592.0f, 448.0f, 4);
+                }
                 return;
             }
-            if (r.obtenerY() > 282.0f) {
+            if (r.obtenerY() > 280.0f) {
                 r.establecerMeta(592.0f, 272.0f, 4);
                 return;
             }
+            r.establecerMeta(496.0f, 272.0f, 4);
+            return;
         }
+
+        //busca el centro de la puerta para no atravesar paredes
+        const std::vector<PuertaH>& puertas = mapa.obtenerPuertas();
+        for (std::size_t i = 0; i < puertas.size(); i++) {
+            bool conecta = (puertas[i].HabA == zonaActual && puertas[i].HabB == zonaDestino) ||
+                           (puertas[i].HabA == zonaDestino && puertas[i].HabB == zonaActual);
+            if (conecta) {
+                float px = puertas[i].rectangulo.centroX();
+                float py = puertas[i].rectangulo.centroY();
+                float cx = 0.0f;
+                float cy = 0.0f;
+                centroHabitacion(zonaDestino, cx, cy);
+
+                if (puertas[i].rectangulo.alto > puertas[i].rectangulo.ancho) {
+                    // pasillo vertical: primero alinea en X, luego cruza vertical
+                    if (std::fabs(r.obtenerX() - px) > 6.0f) {
+                        r.establecerMeta(px, r.obtenerY(), zonaDestino);
+                    } else {
+                        r.establecerMeta(px, cy, zonaDestino);
+                    }
+                } else {
+                    // pasillo horizontal: primero alinea en Y, luego cruza horizontal
+                    if (std::fabs(r.obtenerY() - py) > 6.0f) {
+                        r.establecerMeta(r.obtenerX(), py, zonaDestino);
+                    } else {
+                        r.establecerMeta(cx, py, zonaDestino);
+                    }
+                }
+                return;
+            }
+        }
+
         float cx = 0.0f;
         float cy = 0.0f;
         if (centroHabitacion(zonaDestino, cx, cy)) {
@@ -462,7 +507,7 @@ class Juego {
                 float dx = jx - r.obtenerX();
                 float dy = jy - r.obtenerY();
                 float dist = std::sqrt(dx * dx + dy * dy);
-                if (r.obtenerZona() == zJug || dist < 120.0f) {
+                if (r.obtenerZona() == zJug || dist < 55.0f) {
                     if (enfriamientoAvistamiento <= 0.0f) {
                         seguridad.reportP(jx, jy, tiempoPartida);
                         enfriamientoAvistamiento = 2.0f;
@@ -492,11 +537,17 @@ class Juego {
                     }
                 }
             } else if (r.obtenerEstado() == EstadoRobot::PATRULLA) {
-                if (r.llegoAMeta()) {
-                    int prox = r.siguienteZonaAPatrullar();
-                    std::vector<int> ruta = mapa.BFSruta(r.obtenerZona(), prox);
-                    if (ruta.size() >= 2 && ruta[1] != 0) {
-                        dirigirRobotAHabitacion(r, r.obtenerZona(), ruta[1]);
+                if (i < 3) {
+                    if (destinoPatrulla[i] == SIN_ZONA || destinoPatrulla[i] == r.obtenerZona()) {
+                        destinoPatrulla[i] = r.siguienteZonaAPatrullar();
+                    }
+                    if (r.llegoAMeta()) {
+                        std::vector<int> ruta = mapa.BFSruta(r.obtenerZona(), destinoPatrulla[i]);
+                        if (ruta.size() >= 2 && ruta[1] != 0) {
+                            dirigirRobotAHabitacion(r, r.obtenerZona(), ruta[1]);
+                        } else {
+                            destinoPatrulla[i] = SIN_ZONA;
+                        }
                     }
                 }
             }
@@ -579,12 +630,15 @@ class Juego {
         seguridad.cleanAl();
         seguridad.limpiarRobots();
         seguridad.setMap(&mapa);
+        destinoPatrulla[0] = SIN_ZONA;
+        destinoPatrulla[1] = SIN_ZONA;
+        destinoPatrulla[2] = SIN_ZONA;
 
         robots.clear();
         robots.reserve(3);
-        robots.push_back(Robot(1, 304.f, 272.f, {3, 4, 1}));
-        robots.push_back(Robot(2, 304.f, 448.f, {5, 6, 7}));
-        robots.push_back(Robot(3, 688.f, 448.f, {7, 4, 6}));
+        robots.push_back(Robot(1, 304.f, 272.f, {3, 4, 7, 3, 1}));
+        robots.push_back(Robot(2, 304.f, 448.f, {5, 6, 7, 4}));
+        robots.push_back(Robot(3, 688.f, 448.f, {7, 4, 3, 1, 4, 6}));
         for (std::size_t i = 0; i < robots.size(); i++) {
             seguridad.inRobot(&robots[i]);
         }

@@ -3,10 +3,10 @@
 #include <SFML/Graphics.hpp>
 #include <string>
 #include <vector>
-#include "Jugador.h"
-#include "Objeto.h"
-#include "Robot.h"
-#include "Tipos.h"
+#include "../logica/Jugador.h"
+#include "../logica/Objeto.h"
+#include "../logica/Robot.h"
+#include "../logica/Tipos.h"
 
 class RenderEntidades {
     private:

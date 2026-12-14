@@ -6,6 +6,9 @@
 #include <string>
 #include <vector>
 #include "../logica/Juego.h" //enlaza con toda la logica
+#include "RenderMapa.h"
+#include "RenderEntidades.h"
+#include "Hud.h"
 
 class Aplicacion {
 private:
@@ -14,6 +17,9 @@ private:
     sf::Clock relojDelta; //reloj de SFML que mide cuantos segundos exactos tarda cada fotograma
     Juego juego; // composicion, contiene un objeto juego y solo se comunica con el mediante
     //metodos publicos y getters const
+    RenderMapa renderMapa;
+    RenderEntidades renderEntidades;
+    Hud hud;
     std::size_t      desplazamientoAyuda = 0; //indice de la primera liinea visibleal hacer scroll en ayuda
 
     static const std::size_t LINEAS_VISIBLES_AYUDA = 18; //cauntas lineas caben en el cuadro de ayuda
@@ -272,6 +278,14 @@ private:
             if (tecla == sf::Keyboard::Key::R) {
                 relojDelta.restart();
                 juego.nuevaPartida();
+            }else if (tecla == sf::Keyboard::Key::E) {
+                juego.accionRecoger();
+            }else if (tecla == sf::Keyboard::Key::F) {
+                juego.accionInteractuar();
+            }else if (tecla == sf::Keyboard::Key::M) {
+                juego.accionCurar();
+            }else if (tecla == sf::Keyboard::Key::Q) {
+                juego.accionEMP();//se agregan faltantes
             }
         }
     }
@@ -303,6 +317,12 @@ private:
         }
 
         juego.actualizar(dt, dirX, dirY);
+        renderEntidades.parpadeo(dt, juego.obtenerJugador());
+        hud.actualizar(juego.obtenerJugador(), juego.tiempoRestante());
+        hud.actualizarObjetivos(juego.obtenerSistemas());
+        hud.establecerObjetivo(juego.obtenerObjetivo());
+        hud.establecerAlerta(juego.obtenerUltimaAlerta());
+        hud.actualizarRutaDijkstra(juego.obtenerRutaDijkstra());
     }//se usa sf::keyboard::iskeypressed en lugar de pollevent porque solo se lee una vez al oprimir
     //mientras que keypressed actualiza en cada fotograma
 
@@ -411,21 +431,137 @@ private:
     //pantalla de partida en curso, falta Mapa, Entidades y HUD
     //divide la pantalla en dos
     void dibujarPartida() {
-        //area izquierda (0..910) para el mapa de oscar y entidades de chags
-        dibujarPanel(10.f, 10.f, 895.f, 700.f, sf::Color(18, 24, 36), sf::Color(55, 85, 125));
-        dibujarTexto("ZONA DE MAPA Y ENTIDADES ",
-                     18, 120.f, 330.f, sf::Color(150, 185, 220));
+    //paneles base mapa arriba-izquierda, registro abajo-izquierda, HUD a la derecha
+    dibujarPanel(10.f, 10.f, 895.f, 540.f, sf::Color(14, 20, 32), sf::Color(55, 95, 145));
+    dibujarPanel(10.f, 560.f, 895.f, 150.f, sf::Color(16, 24, 38), sf::Color(60, 115, 170));
+    dibujarPanel(915.f, 10.f, 355.f, 700.f, sf::Color(20, 28, 42), sf::Color(70, 120, 175));
 
-        //area derecha (915..1280) para el HUD de dulce
-        dibujarPanel(915.f, 10.f, 355.f, 700.f, sf::Color(20, 28, 42), sf::Color(70, 120, 175));
-        dibujarTexto("HUD DE PARTIDA", 18, 940.f, 30.f, sf::Color(100, 225, 255));
+    //camara (sf::View) ajustada para mostrar las 10 zonas
+    sf::View vistaMapa({592.f, 275.f}, {1184.f, 710.f});
+    vistaMapa.setViewport(sf::FloatRect({14.f / 1280.f, 14.f / 720.f}, {887.f / 1280.f, 532.f / 720.f}));
+    ventana.setView(vistaMapa);
 
-        int segRestantes = static_cast<int>(std::ceil(juego.tiempoRestante()));
-        dibujarTexto("Tiempo restante: " + std::to_string(segRestantes) + " s",
-                     18, 940.f, 80.f, sf::Color(255, 220, 100)); //tiempo restante
-        dibujarTexto(juego.mensaje(), 13, 940.f, 140.f, sf::Color(215, 225, 240));
-        dibujarTexto("[H] Ayuda (Pausa)\n[R] Reiniciar\n[ESC] Volver al Menu",
-                     14, 940.f, 610.f, sf::Color(175, 200, 225));
+    //mapa y puertas
+    renderMapa.dibujar(ventana, juego.obtenerMapa());
+
+    //etiquetas de cuartos, camaras, ruta Dijkstra y terminales
+    const std::vector<Habitacion>& habs = juego.obtenerMapa().obtenerHabitaciones();
+    for (std::size_t i = 0; i < habs.size(); i++) {
+        std::string etiq = "Z" + std::to_string(habs[i].id) + " " + habs[i].nombre;
+        sf::RectangleShape placa({static_cast<float>(etiq.size()) * 6.5f + 8.f, 15.f});
+        placa.setPosition({habs[i].rectangulo.x + 1.f, habs[i].rectangulo.y - 16.f});
+        placa.setFillColor(sf::Color(8, 14, 24, 210));
+        ventana.draw(placa);
+        dibujarTexto(etiq, 11, habs[i].rectangulo.x + 4.f, habs[i].rectangulo.y - 16.f,
+                       sf::Color(200, 228, 255));
+        if (habs[i].tieneCamara) {
+              sf::CircleShape cam(4.f);
+            cam.setOrigin({4.f, 4.f});
+              cam.setPosition({habs[i].rectangulo.x + habs[i].rectangulo.ancho - 10.f,
+                               habs[i].rectangulo.y + 10.f});
+            cam.setFillColor(sf::Color(255, 55, 55));
+            ventana.draw(cam);
+            dibujarTexto("CAM", 10, habs[i].rectangulo.x + habs[i].rectangulo.ancho - 38.f,
+                        habs[i].rectangulo.y + 3.f, sf::Color(255, 125, 125));
+        }
+    }
+
+      const std::vector<int>& ruta = juego.obtenerRutaDijkstra();
+    if (ruta.size() >= 2) {
+        for (std::size_t i = 0; i + 1 < ruta.size(); i++) {
+            int zA = ruta[i];
+            int zB = ruta[i + 1];
+            if (zA >= 0 && zA < static_cast<int>(habs.size()) &&
+                zB >= 0 && zB < static_cast<int>(habs.size())) {
+                sf::Vertex linea[2];
+                linea[0].position = {habs[static_cast<std::size_t>(zA)].rectangulo.centroX(),
+                                       habs[static_cast<std::size_t>(zA)].rectangulo.centroY()};
+                linea[0].color = sf::Color(0, 235, 255, 150);
+                linea[1].position = {habs[static_cast<std::size_t>(zB)].rectangulo.centroX(),
+                                       habs[static_cast<std::size_t>(zB)].rectangulo.centroY()};
+                linea[1].color = sf::Color(0, 235, 255, 150);
+                ventana.draw(linea, 2, sf::PrimitiveType::Lines);
+            }
+        }
+    }
+
+    int zonasTerm[4] = {4, 5, 8, 7};
+    bool termListas[4] = {
+        juego.obtenerSistemas().servidoresReparados(),
+        juego.obtenerSistemas().ventilacionReparada(),
+        juego.obtenerSistemas().generadorRepearado(),
+        juego.obtenerSistemas().protocoloActivado()
+    };
+    const char* nomTerm[4] = {"SERV", "VENT", "GEN", "PROT"};
+    for (int t = 0; t < 4; t++) {
+        std::size_t idx = static_cast<std::size_t>(zonasTerm[t]);
+        if (idx < habs.size()) {
+            float tx = habs[idx].rectangulo.centroX();
+            float ty = habs[idx].rectangulo.y + 18.f;
+            sf::RectangleShape caja({42.f, 16.f});
+            caja.setOrigin({21.f, 8.f});
+            caja.setPosition({tx, ty});
+            if (termListas[t]) {
+                caja.setFillColor(sf::Color(22, 130, 72, 225));
+                caja.setOutlineColor(sf::Color(110, 255, 175));
+            }else {
+                caja.setFillColor(sf::Color(140, 38, 45, 225));
+                caja.setOutlineColor(sf::Color(255, 200, 75));
+            }
+            caja.setOutlineThickness(1.5f);
+            ventana.draw(caja);
+            dibujarTexto(nomTerm[t], 10, tx - 15.f, ty - 7.f, sf::Color::White);
+          }
+      }
+
+      //onda expansiva visual del pulso
+    if (juego.obtenerTiempoOndaEmp() > 0.0f) {
+        float progreso = 1.0f - (juego.obtenerTiempoOndaEmp() / 0.45f);
+        float radOnda = 20.f + progreso * 145.f;
+        sf::CircleShape onda(radOnda);
+        onda.setOrigin({radOnda, radOnda});
+        onda.setPosition({juego.obtenerJugador().obtenerX(), juego.obtenerJugador().obtenerY()});
+        onda.setFillColor(sf::Color(0, 220, 255, 35));
+        onda.setOutlineColor(sf::Color(90, 245, 255, 210));
+        onda.setOutlineThickness(2.5f);
+        ventana.draw(onda);
+      }
+
+    //objetos, jugador y robots chags + sprite de Dulce)
+    renderEntidades.dibujar(ventana, juego.obtenerJugador(),
+                              juego.obtenerObjetos(), juego.obtenerRobots());
+    //para etiquetas de objetos
+    const std::vector<Objeto>& objs = juego.obtenerObjetos();
+        for (std::size_t i = 0; i < objs.size(); i++) {
+            if (objs[i].yarecogido()) {
+                continue;
+            }
+            std::string tag = "ITEM";
+            TipoAcceso t = objs[i].obtenerTipo();
+            if (t == TipoAcceso::TARJETA_AZUL) tag = "AZUL";
+            else if (t == TipoAcceso::TARJETA_ROJA) tag = "ROJA";
+            else if (t == TipoAcceso::HERRAMIENTA) tag = "HERR";
+            else if (t == TipoAcceso::ENERGIA) tag = "ENER";
+            else if (t == TipoAcceso::SALIDA) tag = "COD";
+            else if (objs[i].obnombre().find("EMP") != std::string::npos) tag = "EMP";
+            else tag = "KIT";
+            dibujarTexto(tag, 9, objs[i].obtenerX() - 12.f, objs[i].obtenerY() + 9.f, sf::Color::White);
+        }
+    //vista normal 1280x720 para barra inferior y HUD 
+    ventana.setView(ventana.getDefaultView());
+
+    dibujarTexto("REGISTRO DE MISION", 15, 28.f, 570.f, sf::Color(100, 230, 255));
+    dibujarTexto(envolverTexto(juego.mensaje(), 86), 15, 28.f, 598.f, sf::Color(235, 242, 252));
+    std::string infoExtra = "[M] Kits Medicos: " + std::to_string(juego.obtenerKitsMedicos()) +
+                              "    |    [Q] Pulsos EMP: " + std::to_string(juego.obtenerCargasEmp()) +
+                              "    |    Zonas abiertas (DFS): " + std::to_string(juego.obtenerZonasAlcanzables()) + "/10";
+    dibujarTexto(infoExtra, 14, 28.f, 650.f, sf::Color(255, 220, 105));
+    dibujarTexto("[WASD] Mover  |  [E] Recoger  |  [F] Puerta / Terminal  |  [M] Curar  |  [Q] EMP  |  [H] Ayuda  |  [R] Reiniciar  |  [ESC] Menu",
+                   12, 28.f, 682.f, sf::Color(175, 205, 232));
+
+    //HUD completo en el panel derecho
+    dibujarTexto("HUD DE PARTIDA", 20, 940.f, 30.f, sf::Color(100, 225, 255));
+    hud.dibujar(ventana, fuente);
     }
 
     void dibujarFin() {//dependiendo el estado cambia el diseño verde vicotria, rojo derrota
@@ -444,11 +580,11 @@ private:
         dibujarTexto("RANKING DE MEJORES TIEMPOS (INORDEN AVL):", 18, 110.f, 200.f, sf::Color(100, 230, 255));
         std::vector<Record> records = juego.ranking().enOrden();
         std::size_t limite = records.size();
-        if (limite > 8) {
-            limite = 8;
+        if (limite > 6) {
+            limite = 6;
         }
         for (std::size_t i = 0; i < limite; i++) {
-        float yFila = 228.f + static_cast<float>(i) * 56.f;
+        float yFila = 238.f + static_cast<float>(i) * 56.f;
         sf::Color bordeFila = sf::Color(55, 95, 145);
         sf::Color colorTexto = sf::Color(225, 235, 245);
         if (i == 0) {
@@ -459,14 +595,14 @@ private:
         }else if (i == 2) {
             bordeFila = sf::Color(215, 145, 90);
         }
-        dibujarPanel(730.f, yFila, 450.f, 46.f, sf::Color(22, 34, 54, 235), bordeFila);
+        dibujarPanel(110.f, yFila, 1060.f, 46.f, sf::Color(22, 34, 54, 235), bordeFila);
 
         std::string fila = "#" + std::to_string(i + 1) +
                         "   " + std::to_string(records[i].tiempoSegundos) + " seg" +
                         "  |  Partida #" + std::to_string(records[i].idPartida) +
                         "  |  Vida " + std::to_string(records[i].vidaRestante) +
                         "/" + std::to_string(VIDA_MAXIMA);
-        dibujarTexto(fila, 15, 748.f, yFila + 12.f, colorTexto);
+        dibujarTexto(fila, 15, 130.f, yFila + 12.f, colorTexto);
         }
 
         dibujarBoton(btnFinReiniciar, "NUEVA PARTIDA [R]", sf::Color(20, 88, 68, 235), sf::Color(30, 125, 95, 245),
@@ -530,6 +666,8 @@ public:
             }
         }
         tieneFondoMenu = texturaFondoMenu.loadFromFile("assets/imagenes/fondo_menu.jpg");
+        renderEntidades.loadFont("C:/Windows/Fonts/segoeui.ttf");
+        renderEntidades.loadTxPersonajes("assets/personajes/cientifica_frente.png", "", "", "");
     }
 
     void ejecutar() {//loop principal

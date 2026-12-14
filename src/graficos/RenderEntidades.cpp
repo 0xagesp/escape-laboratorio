@@ -36,9 +36,9 @@ bool RenderEntidades::loadTxPersonajes(
     const std::string& rRobotStun //Direccion del png Robot Aturdido
 ) {
     txPlLoad = txPl.loadFromFile(rPlayer);
-    txRobotPatrolLoad = txRobotPatrol.loadFromFile(rRobotPatrol);
-    txRobotChaseLoad = txRobotChase.loadFromFile(rRobotChase);
-    txRobotStunLoad= txRobotStun.loadFromFile(rRobotStun);
+    txRobotPatrolLoad = !rRobotPatrol.empty() && txRobotPatrol.loadFromFile(rRobotPatrol);
+    txRobotChaseLoad = !rRobotPatrol.empty() && txRobotChase.loadFromFile(rRobotChase);
+    txRobotStunLoad= !rRobotPatrol.empty() && txRobotStun.loadFromFile(rRobotStun);
 
     return txPlLoad && txRobotPatrolLoad && txRobotChaseLoad && txRobotStunLoad;
     //RETORNA VERDADERO SI TODAS LAS TEXTURAS CARGARON CORRECTAMENTE
@@ -72,7 +72,7 @@ void RenderEntidades::scaleAndCenter(sf::Sprite& sprite,const sf::Texture& textu
         return;
     }
 
-    float diametroDeseado = radio * 2.0f;
+    float diametroDeseado = radio * 3.4f;
     float escalaX = diametroDeseado / static_cast<float>(tam.x);
     float escalaY = diametroDeseado / static_cast<float>(tam.y);
 
@@ -182,6 +182,13 @@ void RenderEntidades::parpadeo(float deltaTime, const Jugador& jugador){ //FUNCI
         sf::Vector2f pos{player.obtenerX(), player.obtenerY()};
         
         if(txPlLoad){
+            sf::CircleShape basePl(r * 1.15f);
+            basePl.setOrigin(sf::Vector2f{r * 1.15f, r * 1.15f});
+            basePl.setPosition(pos);
+            basePl.setFillColor(sf::Color(22, 24, 30, 185));
+            basePl.setOutlineThickness(2.0f);
+            basePl.setOutlineColor(sf::Color(235, 245, 160));
+            ventana.draw(basePl);//contorno del personaje
             sf::Sprite spritePl(txPl);
             scaleAndCenter(spritePl, txPl, r);
             spritePl.setPosition(pos);
