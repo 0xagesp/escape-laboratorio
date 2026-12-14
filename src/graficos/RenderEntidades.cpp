@@ -45,13 +45,12 @@ bool RenderEntidades::loadTxPersonajes(
 }
 
 bool RenderEntidades::loadTxItems(
-    const std::string& rItemFree,
     const std::string& rItemBlueC,
     const std::string& rItemRedC,
     const std::string& rItemTool,
     const std::string& rItemEnergy,
-    const std::string& rItemExit
-    
+    const std::string& rItemExit,
+    const std::string& rItemFree
 ) {
     txObFreeLoad = !rItemFree.empty() && txObFree.loadFromFile(rItemFree); //Revisamos que carge item libre
     txObBlueCLoad = !rItemBlueC.empty() && txObBlueC.loadFromFile(rItemBlueC); //Revisamos que carge tarjeta azul
@@ -61,12 +60,12 @@ bool RenderEntidades::loadTxItems(
     txObExitLoad = !rItemExit.empty() && txObExit.loadFromFile(rItemExit); //Revisamos que carge Salida
 
      
-    return txObFreeLoad && txObBlueCLoad && txObRedCLoad && txObToolLoad && txObToolLoad && txObExitLoad; 
+    return txObFreeLoad && txObBlueCLoad && txObRedCLoad && txObToolLoad && txObEnLoad && txObExitLoad; 
     //VERDADERO SI SE CARGAN TODAS LAS TEXTURAS
 }
 
 void RenderEntidades::scaleAndCenter(sf::Sprite& sprite,const sf::Texture& textura, float radio) const {
-    //Toma la textura del Personaje, lo centra y lo escala (le da un tamaño acorde)
+    //Toma la textura del Personaje, lo centra y lo escala (le da un tamaño acorde) dependiendo del radio
     
     sf::Vector2u tam = textura.getSize();
     if (tam.x == 0 || tam.y == 0) {
@@ -147,5 +146,111 @@ void RenderEntidades::parpadeo(float deltaTime, const Jugador& jugador){ //FUNCI
     } else {
         tStun = 0.0f;
         vPl = true;
+    }
+}
+
+ void RenderEntidades::dibujar(sf::RenderWindow &ventana, const Jugador &player, //DIBUJA TODAS LAS COSAS EN PANTALLA
+    const std::vector<Objeto> &objetos, const std::vector<Robot> &robots){
+    
+    //1.DIBUJAR OBJETOS ======================================================
+    for (const Objeto &ob : objetos){
+        if(!ob.yarecogido()){
+            float r = ob.obtenerRadio();
+            sf::Vector2f pos{ob.obtenerX(), ob.obtenerY()};
+            const sf::Texture* texOb = txTipoObjeto(ob.obtenerTipo());
+
+            if(texOb != nullptr){
+                sf::Sprite spriteOb(*texOb);
+                scaleAndCenter(spriteOb, *texOb, r);
+                spriteOb.setPosition(pos);
+                ventana.draw(spriteOb);
+            }else{
+                sf::CircleShape figOb(r);
+                figOb.setOrigin(sf::Vector2f{r,r});
+                figOb.setPosition(pos);
+                figOb.setFillColor(colorOb(ob.obtenerTipo()));
+                figOb.setOutlineThickness(1.5f);
+                figOb.setOutlineColor(sf::Color(20, 24, 30));
+                ventana.draw(figOb);
+            }
+        }
+    }
+
+    //2.DIBUJAR PERSONAJE ======================================================
+    if(player.estaVivo() && (!player.estaInvulnerable() || vPl)){
+        float r = player.obtenerRadio();
+        sf::Vector2f pos{player.obtenerX(), player.obtenerY()};
+        
+        if(txPlLoad){
+            sf::Sprite spritePl(txPl);
+            scaleAndCenter(spritePl, txPl, r);
+            spritePl.setPosition(pos);
+            ventana.draw(spritePl);
+        }else{
+            sf::CircleShape figPl(r);
+            figPl.setOrigin(sf::Vector2f{r, r});
+            figPl.setPosition(pos);
+            figPl.setFillColor(sf::Color(65, 210, 255));
+            figPl.setOutlineThickness(2.0f);
+            figPl.setOutlineColor(sf::Color::White);
+            ventana.draw(figPl);
+        }
+    }
+    
+    //3.DIBUJAR ROBOTS ======================================================
+    for (const Robot &robot : robots){
+        float r = robot.obtenerRadio();
+        EstadoRobot estado = robot.obtenerEstado();
+        sf::Vector2f pos{robot.obtenerX(), robot.obtenerY()};
+
+        const sf::Texture *txActive = nullptr;
+        if(estado == EstadoRobot::PATRULLA && txRobotPatrolLoad){
+            txActive = &txRobotPatrol;
+        }else if(estado == EstadoRobot::PERSECUCION && txRobotChaseLoad){
+            txActive = &txRobotChase;
+        }else if(estado == EstadoRobot::ATURDIDO && txRobotStunLoad){
+            txActive = &txRobotStun;
+        }
+
+        if(txActive != nullptr){
+            sf::Sprite spriteRobot(*txActive);
+            scaleAndCenter(spriteRobot, *txActive, r);
+            spriteRobot.setPosition(pos);
+            ventana.draw(spriteRobot);
+        }else{
+            sf::CircleShape figRobot(r);
+            figRobot.setOrigin(sf::Vector2f{r,r});
+            figRobot.setPosition(pos);
+            figRobot.setFillColor(colorSRobot(estado));
+            figRobot.setOutlineThickness(2.0f);
+            figRobot.setOutlineColor(sf::Color(25,25,25));
+            ventana.draw(figRobot);
+        }
+
+        if(estado == EstadoRobot::ATURDIDO && lFuente){
+            float restante = robot.obtenerTiempoAturdido();
+            
+            if(restante< 0.0f) restante = 0.0f;
+            
+            std::ostringstream oss;
+            oss << std::fixed << std::setprecision(1) << restante << "s";
+
+            sf::Text textoTimer(fuente);
+            textoTimer.setString(oss.str());
+            textoTimer.setCharacterSize(13);
+            textoTimer.setFillColor(sf::Color::White);
+            textoTimer.setOutlineThickness(1.5f);
+
+            sf::FloatRect bounds = textoTimer.getLocalBounds();
+            textoTimer.setOrigin(sf::Vector2f{
+                bounds.position.x + bounds.size.x * 0.5f,
+                bounds.position.y + bounds.size.y
+            });
+
+            textoTimer.setPosition(sf::Vector2f{pos.x, pos.y - r - 4.0f});
+            ventana.draw(textoTimer);
+
+        }
+
     }
 }
