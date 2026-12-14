@@ -1,0 +1,34 @@
+Escape Laboratorio
+
+
+-Objetivo-
+Te encuentras encerrado en un laboratorio en alerta.
+Cuentas con 180s y 3 vidas para lograrlo
+
+
+-Para desbloquear la salida final debes:
+1. Explorar las 10 zonas del laboratorio buscando tarjetas y objetos.
+2. Reparar los 3 sistemas (Generador, Servidores y Ventilacion).
+3. Evadir o aturdir a los robots que patrullan el laboratorio. 
+4. LLegar al Hangar(zona 9) antes de que se agote el tiempo.
+
+
+Controles
+[w/A/S/D] o [FLECHAS] : Movimiento del personaje
+[E] : Recoger
+[F] : Abrir o Reparar
+[M] : Curarse
+[Q] : Pulso Electromagnetico
+[H] : Abrir/Cerrar Ayuda
+[R] : Reiniciar la partida
+[ESC] : Volver al menu/ salir del juego
+
+
+Consejos
+-Criogenia(zona 0) es un refugio, los robots no te pueden seguir
+-Las camaras de vigilancia alertan a los robots maxima prioridad
+-Si pierdes todas tus vidas o se acaba el tiempo la mision falla
+-Utiliza el puslo Electromagnetico para inmobilizar a los robots
+-Utiliza los kits de curacion
+
+¡Buena suerte!
